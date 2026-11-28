@@ -1,0 +1,11 @@
+--- a/ext/standard/array.c
++++ b/ext/standard/array.c
+@@ -5070,7 +5070,7 @@
+ 		zend_hash_init(&seen, zend_hash_num_elements(Z_ARRVAL_P(array)), NULL, NULL, 0);
+ 		array_init(return_value);
+ 
+-		bool has_int = false;
++		bool has_int = true;
+ 		ZEND_HASH_FOREACH_KEY_VAL(Z_ARRVAL_P(array), num_key, str_key, val) {
+ 			zval *retval;
+ 			if (EXPECTED(Z_TYPE_P(val) == IS_STRING)) {
