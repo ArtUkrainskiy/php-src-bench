@@ -1,13 +1,18 @@
 --- a/ext/standard/array.c
 +++ b/ext/standard/array.c
-@@ -5013,11 +5013,17 @@
+@@ -5013,11 +5013,22 @@
  	*g = t;
  }
  
 +static zend_always_inline zend_ulong php_array_unique_mix(zend_ulong h)
 +{
++#if SIZEOF_ZEND_LONG == 8
 +	h *= Z_UL(0x9E3779B97F4A7C15);
 +	return (h >> 32) | (h << 32);
++#else
++	h *= Z_UL(0x9E3779B9);
++	return (h >> 16) | (h << 16);
++#endif
 +}
 +
  static zend_always_inline zval *php_array_unique_add_string(HashTable *seen, zend_string *str, bool has_int)
@@ -19,7 +24,7 @@
  	}
  	return zend_hash_add_empty_element(seen, str);
  }
-@@ -5029,7 +5035,7 @@
+@@ -5029,7 +5040,7 @@
  		zend_ulong h;
  		zend_string *key = seen->arData[i].key;
  		if (key && ZEND_HANDLE_NUMERIC(key, h)) {
@@ -28,7 +33,7 @@
  		}
  	}
  }
-@@ -5077,7 +5083,7 @@
+@@ -5077,7 +5088,7 @@
  						has_int = true;
  						php_array_unique_add_numeric_aliases(&seen);
  					}

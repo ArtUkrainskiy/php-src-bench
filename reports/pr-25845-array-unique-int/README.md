@@ -63,7 +63,7 @@ Master keeps a temporary string for every distinct integer until the call ends. 
 
 Normal arrays with such keys have the same property. `array_unique()` didn't, because it hashed the values as strings.
 
-[`mix.diff`](mix.diff) scrambles the key before it goes into the private `seen` table: `h * 0x9E3779B97F4A7C15`, then a 32-bit rotation. Both steps are one-to-one on 64 bits, so two values get the same key only if they are equal. A 32-bit build would need a 16-bit rotation. I only built and tested the 64-bit version. The scramble costs a little on dense ints: 100,000 ints from 0–70,000 go from −48% to −41%. I didn't look into why.
+[`mix.diff`](mix.diff) scrambles the key before it goes into the private `seen` table: `h * 0x9E3779B97F4A7C15`, then a 32-bit rotation. Both steps are one-to-one on 64 bits, so two values get the same key only if they are equal. On 32-bit builds it uses `h * 0x9E3779B9` and a 16-bit rotation instead. I only built and tested the 64-bit branch. The scramble costs a little on dense ints: 100,000 ints from 0–70,000 go from −48% to −41%. I didn't look into why.
 
 ## The alias pass
 
