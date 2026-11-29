@@ -6,6 +6,7 @@ run it again.
 
 | Report | Subject | php-src PR |
 |---|---|---|
+| [pr-25846-array-merge-empty](pr-25846-array-merge-empty/) | `array_merge()` skips empty arguments (review): a 3x faster leading `[]`, a packed result, one narrow next-key change that #24404 fixes, cycles against master | [#25846](https://github.com/php/php-src/pull/25846) (review) |
 | [pr-25845-array-unique-int](pr-25845-array-unique-int/) | `array_unique()` with integer keys (review): quadratic time on multiples of 2^k, a key scramble that fixes it, cycles against master, memory | [#25845](https://github.com/php/php-src/pull/25845) (review) |
 | [pr-18556-closure-rtc](pr-18556-closure-rtc/) | Closures share one run-time cache under opcache (review): fresh caches and observer inits per request on Laravel and Symfony, cycles against master, code-placement cost | [#18556](https://github.com/php/php-src/pull/18556) (review) |
 | [compact-sunday](compact-sunday/) | Compact Sunday shift tables: independent product screen, elapsed time, cycles, instructions and A/A limitations | [candidate branch](https://github.com/ArtUkrainskiy/php-src/tree/strpos-compact-sunday-pr) |
