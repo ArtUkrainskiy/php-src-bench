@@ -1,0 +1,16 @@
+--- a/ext/standard/string.c
++++ b/ext/standard/string.c
+@@ -3213,9 +3213,11 @@
+ 			}
+ #endif
+ 		} else {
+-			if (!ZEND_BIT_TEST(bitset, (unsigned char) str[pos])) {
++			while (pos <= scan_end && !ZEND_BIT_TEST(bitset, (unsigned char) str[pos])) {
+ 				pos++;
+-				continue;
++			}
++			if (pos > scan_end) {
++				break;
+ 			}
+ 		}
+ 
