@@ -10,7 +10,7 @@ This patch stores the start positions of the first 16 matches during the first p
 
 - **English text with 3 to 20 matches: 7–24% fewer cycles.** Japanese (11 matches) and Spanish (13) gain 30–45%. Russian, Chinese and emoji text have 32–61 matches and gain 8–21%.
 - **No match and one match stay close to master.** No match is +2.4% / +0.6% with one instruction fewer per call. One match is −4.4% to +2.7% with 1–4% fewer instructions. Master against master gives medians within ±1.7%.
-- **Thousands of matches: −3.1% to +2.2%.** The patch saves at most 16 searches per call. Instructions rise by 0.6–1.5% on GCC 15 and 1.7–3.4% on Clang 21. I haven't looked into why Clang 21 runs more instructions there.
+- **Thousands of matches: −3.1% to +2.2%.** The patch saves at most 15 searches per call. Instructions rise by 0.6–1.5% on GCC 15 and 1.7–3.4% on Clang 21. I haven't looked into why Clang 21 runs more instructions there.
 - **Correctness:** same output and count as master on 300,000 random cases on four builds, and on 20,000 more under ASan/UBSan. The new test and the random test both catch three mutations of the new code.
 
 ## Results
