@@ -1,0 +1,46 @@
+diff --git a/ext/standard/string.c b/ext/standard/string.c
+index 4d7e4121c9..ea582227a7 100644
+--- a/ext/standard/string.c
++++ b/ext/standard/string.c
+@@ -3336,12 +3336,19 @@ static zend_string *php_str_to_str_ex(zend_string *haystack,
+ 			}
+ 			return new_str;
+ 		} else {
++			/* Start positions of the first 16 matches. */
++			const char *matches[16];
++			const size_t match_max = sizeof(matches) / sizeof(matches[0]);
+ 			size_t count = 0;
+ 			const char *last_match_end = ZSTR_VAL(haystack);
+ 			end = last_match_end + ZSTR_LEN(haystack);
+ 			const char *first_match = php_memnstr(last_match_end, needle, needle_len, end);
+ 
+-			for (r = first_match; r; r = php_memnstr(last_match_end, needle, needle_len, end)) {
++			for (r = first_match; r && count < match_max; r = php_memnstr(last_match_end, needle, needle_len, end)) {
++				matches[count++] = r;
++				last_match_end = r + needle_len;
++			}
++			for (; r; r = php_memnstr(last_match_end, needle, needle_len, end)) {
+ 				last_match_end = r + needle_len;
+ 				count++;
+ 			}
+@@ -3363,13 +3370,16 @@ static zend_string *php_str_to_str_ex(zend_string *haystack,
+ 			p = ZSTR_VAL(haystack);
+ 			/* If all matches are adjacent, their positions are already known. */
+ 			bool adjacent = first_match + count * needle_len == last_match_end;
+-			for (r = first_match; ; r = adjacent ? p : php_memnstr(p, needle, needle_len, end)) {
++			for (size_t i = 0; i < MIN(count, match_max); i++) {
++				e = zend_mempcpy(e, p, matches[i] - p);
++				e = zend_mempcpy(e, str, str_len);
++				p = matches[i] + needle_len;
++			}
++			while (p != last_match_end) {
++				r = adjacent ? p : php_memnstr(p, needle, needle_len, end);
+ 				e = zend_mempcpy(e, p, r - p);
+ 				e = zend_mempcpy(e, str, str_len);
+ 				p = r + needle_len;
+-				if (p == last_match_end) {
+-					break;
+-				}
+ 			}
+ 
+ 			if (p < end) {

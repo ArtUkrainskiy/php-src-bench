@@ -1,0 +1,249 @@
+From 8eec35317a199ab403aee941d7419a4eccf90b93 Mon Sep 17 00:00:00 2001
+From: Artem Ukrainskiy <art.ukrainskiy@gmail.com>
+Date: Sun, 29 Nov 2026 14:34:15 +0000
+Subject: [PATCH] ext/standard: Keep the first 16 match positions in
+ str_replace()
+
+When the search string is longer than one byte and the replacement has
+a different length, the copy pass searched again for every match after
+the first, unless all matches were adjacent. The counting pass now
+stores the first 16 match positions on the stack, so the copy pass
+searches only for matches after the 16th.
+
+The array is in a separate function that handles two or more matches.
+No match and one match stay in php_str_to_str_ex() without the array,
+so they don't pay for the stack protector.
+
+Ryzen 9 5950X, GCC 15 and Clang 21: English text with 3 to 20 matches
+takes 7-24% fewer cycles, Japanese and Spanish text 30-45%. No match
+and one match stay within 4.4% of master, thousands of matches within
+3.1%.
+---
+ ext/standard/string.c                         | 111 +++++++++++++-----
+ .../strings/str_replace_many_matches.phpt     |  76 ++++++++++++
+ 2 files changed, 156 insertions(+), 31 deletions(-)
+ create mode 100644 ext/standard/tests/strings/str_replace_many_matches.phpt
+
+diff --git a/ext/standard/string.c b/ext/standard/string.c
+index 4d7e4121c9..1eeb1168d5 100644
+--- a/ext/standard/string.c
++++ b/ext/standard/string.c
+@@ -3310,6 +3310,70 @@ static zend_string* php_char_to_str_ex(zend_string *str, char from, char *to, si
+ }
+ /* }}} */
+ 
++/* {{{ php_str_to_str_matches */
++/* Replaces every match of needle in haystack with str (str_len != needle_len) and adds the count to
++ * *replace_count. first_match and second_match are the first two matches. Returns NULL if the result
++ * size overflows. */
++static zend_never_inline zend_string *php_str_to_str_matches(zend_string *haystack, const char *first_match,
++	const char *second_match, const char *needle, size_t needle_len, const char *str, size_t str_len,
++	zend_long *replace_count)
++{
++	/* Start positions of the first 16 matches. */
++	const char *matches[16];
++	const size_t match_max = sizeof(matches) / sizeof(matches[0]);
++	const char *end = ZSTR_VAL(haystack) + ZSTR_LEN(haystack);
++	const char *last_match_end = second_match + needle_len;
++	const char *p, *r;
++	size_t count = 2;
++	zend_string *new_str;
++	char *e;
++
++	matches[0] = first_match;
++	matches[1] = second_match;
++	for (r = php_memnstr(last_match_end, needle, needle_len, end); r && count < match_max;
++			r = php_memnstr(last_match_end, needle, needle_len, end)) {
++		matches[count++] = r;
++		last_match_end = r + needle_len;
++	}
++	for (; r; r = php_memnstr(last_match_end, needle, needle_len, end)) {
++		last_match_end = r + needle_len;
++		count++;
++	}
++	if (str_len > needle_len) {
++		new_str = zend_string_safe_falloc(count, str_len - needle_len, ZSTR_LEN(haystack), 0, /* fallible */ true);
++		if (UNEXPECTED(!new_str)) {
++			return NULL;
++		}
++	} else {
++		new_str = zend_string_alloc(count * (str_len - needle_len) + ZSTR_LEN(haystack), 0);
++	}
++
++	e = ZSTR_VAL(new_str);
++	*replace_count += count;
++	p = ZSTR_VAL(haystack);
++	/* If all matches are adjacent, their positions are already known. */
++	bool adjacent = first_match + count * needle_len == last_match_end;
++	for (size_t i = 0; i < MIN(count, match_max); i++) {
++		e = zend_mempcpy(e, p, matches[i] - p);
++		e = zend_mempcpy(e, str, str_len);
++		p = matches[i] + needle_len;
++	}
++	while (p != last_match_end) {
++		r = adjacent ? p : php_memnstr(p, needle, needle_len, end);
++		e = zend_mempcpy(e, p, r - p);
++		e = zend_mempcpy(e, str, str_len);
++		p = r + needle_len;
++	}
++
++	if (p < end) {
++		e = zend_mempcpy(e, p, end - p);
++	}
++
++	*e = '\0';
++	return new_str;
++}
++/* }}} */
++
+ /* {{{ php_str_to_str_ex */
+ static zend_string *php_str_to_str_ex(zend_string *haystack,
+ 	const char *needle, size_t needle_len, const char *str, size_t str_len, zend_long *replace_count)
+@@ -3336,46 +3400,31 @@ static zend_string *php_str_to_str_ex(zend_string *haystack,
+ 			}
+ 			return new_str;
+ 		} else {
+-			size_t count = 0;
+-			const char *last_match_end = ZSTR_VAL(haystack);
+-			end = last_match_end + ZSTR_LEN(haystack);
+-			const char *first_match = php_memnstr(last_match_end, needle, needle_len, end);
+-
+-			for (r = first_match; r; r = php_memnstr(last_match_end, needle, needle_len, end)) {
+-				last_match_end = r + needle_len;
+-				count++;
+-			}
+-			if (count == 0) {
++			end = ZSTR_VAL(haystack) + ZSTR_LEN(haystack);
++			const char *first_match = php_memnstr(ZSTR_VAL(haystack), needle, needle_len, end);
++			if (!first_match) {
+ 				/* Needle doesn't occur, shortcircuit the actual replacement. */
+ 				goto nothing_todo;
+ 			}
++			const char *second_match = php_memnstr(first_match + needle_len, needle, needle_len, end);
++			if (second_match) {
++				return php_str_to_str_matches(haystack, first_match, second_match, needle, needle_len, str, str_len,
++					replace_count);
++			}
++			/* Exactly one match. */
+ 			if (str_len > needle_len) {
+-				new_str = zend_string_safe_falloc(count, str_len - needle_len, ZSTR_LEN(haystack), 0, /* fallible */ true);
++				new_str = zend_string_safe_falloc(1, str_len - needle_len, ZSTR_LEN(haystack), 0, /* fallible */ true);
+ 				if (UNEXPECTED(!new_str)) {
+ 					return NULL;
+ 				}
+ 			} else {
+-				new_str = zend_string_alloc(count * (str_len - needle_len) + ZSTR_LEN(haystack), 0);
++				new_str = zend_string_alloc(ZSTR_LEN(haystack) - (needle_len - str_len), 0);
+ 			}
+-
+-			e = ZSTR_VAL(new_str);
+-			*replace_count += count;
+-			p = ZSTR_VAL(haystack);
+-			/* If all matches are adjacent, their positions are already known. */
+-			bool adjacent = first_match + count * needle_len == last_match_end;
+-			for (r = first_match; ; r = adjacent ? p : php_memnstr(p, needle, needle_len, end)) {
+-				e = zend_mempcpy(e, p, r - p);
+-				e = zend_mempcpy(e, str, str_len);
+-				p = r + needle_len;
+-				if (p == last_match_end) {
+-					break;
+-				}
+-			}
+-
+-			if (p < end) {
+-				e = zend_mempcpy(e, p, end - p);
+-			}
+-
++			(*replace_count)++;
++			e = zend_mempcpy(ZSTR_VAL(new_str), ZSTR_VAL(haystack), first_match - ZSTR_VAL(haystack));
++			e = zend_mempcpy(e, str, str_len);
++			p = first_match + needle_len;
++			e = zend_mempcpy(e, p, end - p);
+ 			*e = '\0';
+ 			return new_str;
+ 		}
+diff --git a/ext/standard/tests/strings/str_replace_many_matches.phpt b/ext/standard/tests/strings/str_replace_many_matches.phpt
+new file mode 100644
+index 0000000000..5e25c93883
+--- /dev/null
++++ b/ext/standard/tests/strings/str_replace_many_matches.phpt
+@@ -0,0 +1,76 @@
++--TEST--
++str_replace() with up to and more than 16 matches, with and without gaps
++--FILE--
++<?php
++function gaps(int $n): string {
++    $s = '';
++    for ($i = 0; $i < $n; $i++) {
++        $s .= chr(ord('a') + $i % 26) . 'ab';
++    }
++    return $s . '.';
++}
++
++$cases = [
++    'gaps 1' => gaps(1),
++    'gaps 2' => gaps(2),
++    'gaps 15' => gaps(15),
++    'gaps 16' => gaps(16),
++    'gaps 17' => gaps(17),
++    'gaps 40' => gaps(40),
++    'adjacent 16' => str_repeat('ab', 16),
++    'adjacent 17' => str_repeat('ab', 17),
++    'adjacent 40' => str_repeat('ab', 40),
++    '16 with gaps, then adjacent' => gaps(16) . str_repeat('ab', 5) . '-',
++    '16 adjacent, then gaps' => str_repeat('ab', 16) . gaps(4),
++    'overlapping' => str_repeat('a', 35),
++];
++
++foreach ($cases as $name => $subject) {
++    $search = $name === 'overlapping' ? 'aa' : 'ab';
++    foreach (['XYZ', '', 'Q'] as $replace) {
++        $result = str_replace($search, $replace, $subject, $count);
++        echo $name, ' -> "', $replace, '": ', $count, ' "', $result, "\"\n";
++    }
++}
++
++$result = str_replace(['ab', 'XYZ'], ['XYZ', '#'], gaps(20), $count);
++echo 'array: ', $count, ' "', $result, "\"\n";
++?>
++--EXPECT--
++gaps 1 -> "XYZ": 1 "aXYZ."
++gaps 1 -> "": 1 "a."
++gaps 1 -> "Q": 1 "aQ."
++gaps 2 -> "XYZ": 2 "aXYZbXYZ."
++gaps 2 -> "": 2 "ab."
++gaps 2 -> "Q": 2 "aQbQ."
++gaps 15 -> "XYZ": 15 "aXYZbXYZcXYZdXYZeXYZfXYZgXYZhXYZiXYZjXYZkXYZlXYZmXYZnXYZoXYZ."
++gaps 15 -> "": 15 "abcdefghijklmno."
++gaps 15 -> "Q": 15 "aQbQcQdQeQfQgQhQiQjQkQlQmQnQoQ."
++gaps 16 -> "XYZ": 16 "aXYZbXYZcXYZdXYZeXYZfXYZgXYZhXYZiXYZjXYZkXYZlXYZmXYZnXYZoXYZpXYZ."
++gaps 16 -> "": 16 "abcdefghijklmnop."
++gaps 16 -> "Q": 16 "aQbQcQdQeQfQgQhQiQjQkQlQmQnQoQpQ."
++gaps 17 -> "XYZ": 17 "aXYZbXYZcXYZdXYZeXYZfXYZgXYZhXYZiXYZjXYZkXYZlXYZmXYZnXYZoXYZpXYZqXYZ."
++gaps 17 -> "": 17 "abcdefghijklmnopq."
++gaps 17 -> "Q": 17 "aQbQcQdQeQfQgQhQiQjQkQlQmQnQoQpQqQ."
++gaps 40 -> "XYZ": 40 "aXYZbXYZcXYZdXYZeXYZfXYZgXYZhXYZiXYZjXYZkXYZlXYZmXYZnXYZoXYZpXYZqXYZrXYZsXYZtXYZuXYZvXYZwXYZxXYZyXYZzXYZaXYZbXYZcXYZdXYZeXYZfXYZgXYZhXYZiXYZjXYZkXYZlXYZmXYZnXYZ."
++gaps 40 -> "": 40 "abcdefghijklmnopqrstuvwxyzabcdefghijklmn."
++gaps 40 -> "Q": 40 "aQbQcQdQeQfQgQhQiQjQkQlQmQnQoQpQqQrQsQtQuQvQwQxQyQzQaQbQcQdQeQfQgQhQiQjQkQlQmQnQ."
++adjacent 16 -> "XYZ": 16 "XYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZ"
++adjacent 16 -> "": 16 ""
++adjacent 16 -> "Q": 16 "QQQQQQQQQQQQQQQQ"
++adjacent 17 -> "XYZ": 17 "XYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZ"
++adjacent 17 -> "": 17 ""
++adjacent 17 -> "Q": 17 "QQQQQQQQQQQQQQQQQ"
++adjacent 40 -> "XYZ": 40 "XYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZ"
++adjacent 40 -> "": 40 ""
++adjacent 40 -> "Q": 40 "QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ"
++16 with gaps, then adjacent -> "XYZ": 21 "aXYZbXYZcXYZdXYZeXYZfXYZgXYZhXYZiXYZjXYZkXYZlXYZmXYZnXYZoXYZpXYZ.XYZXYZXYZXYZXYZ-"
++16 with gaps, then adjacent -> "": 21 "abcdefghijklmnop.-"
++16 with gaps, then adjacent -> "Q": 21 "aQbQcQdQeQfQgQhQiQjQkQlQmQnQoQpQ.QQQQQ-"
++16 adjacent, then gaps -> "XYZ": 20 "XYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZaXYZbXYZcXYZdXYZ."
++16 adjacent, then gaps -> "": 20 "abcd."
++16 adjacent, then gaps -> "Q": 20 "QQQQQQQQQQQQQQQQaQbQcQdQ."
++overlapping -> "XYZ": 17 "XYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZXYZa"
++overlapping -> "": 17 "a"
++overlapping -> "Q": 17 "QQQQQQQQQQQQQQQQQa"
++array: 40 "a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p#q#r#s#t#."
+-- 
+2.53.0
+
