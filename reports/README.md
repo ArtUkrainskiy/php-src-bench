@@ -6,7 +6,7 @@ run it again.
 
 | Report | Subject | php-src PR |
 |---|---|---|
-| [date-format-smart-str](date-format-smart-str/) | `date()`, `DateTimeInterface::format()` and `DateInterval::format()` without `slprintf()`: 16–73% fewer cycles against master, on top of #25738, proof of concept of #20758 in the same series | [branch](https://github.com/ArtUkrainskiy/php-src/tree/date-format-smart-str) |
+| [date-format-smart-str](date-format-smart-str/) | `date()`, `DateTimeInterface::format()` and `DateInterval::format()` without `slprintf()`: 16–73% fewer cycles against master, on top of #25738, proof of concept of #20758 in the same series | [#26074](https://github.com/php/php-src/pull/26074) |
 | [pr-25847-strtr-scan](pr-25847-strtr-scan/) | `strtr()` array mode candidate scan (review): 64x faster on long inputs with rare matches, regressions on >4 first bytes and dense candidates, a tight-loop fix, cycles against master | [#25847](https://github.com/php/php-src/pull/25847) (review) |
 | [pr-25846-array-merge-empty](pr-25846-array-merge-empty/) | `array_merge()` skips empty arguments (review): a 3x faster leading `[]`, a packed result, one narrow next-key change that #24404 fixes, cycles against master | [#25846](https://github.com/php/php-src/pull/25846) (review) |
 | [pr-25845-array-unique-int](pr-25845-array-unique-int/) | `array_unique()` with integer keys (review): quadratic time on multiples of 2^k, a key scramble that fixes it, cycles against master, memory | [#25845](https://github.com/php/php-src/pull/25845) (review) |
