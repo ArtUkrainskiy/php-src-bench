@@ -1,0 +1,12 @@
+| mutation | difftest.sh | ext/date tests |
+|---|---|---|
+| numbers are padded to one digit less | caught | fail |
+| the sign of a negative number doesn't count towards the width | caught | pass |
+| 'x' prints '+' from year 10001, not 10000 | caught | pass |
+| 'P' prints no colon | caught | fail |
+| 'e' drops the seconds of an offset | caught | fail |
+| a negative offset prints '+' | caught | fail |
+| 'r' pads the year to two digits | caught | pass |
+| '%r' of an interval prints nothing | caught | fail |
+| 'u' pads to five digits | caught | fail |
+| 'W' isn't padded | caught | fail |

@@ -1,0 +1,16 @@
+format('Y-m-d') @ UTC=`format('Y-m-d')`, UTC
+format('Y-m-d H:i:s') @ UTC=`format('Y-m-d H:i:s')`, UTC
+format('Y-m-d H:i:s') @ Europe/Madrid=`format('Y-m-d H:i:s')`, Europe/Madrid
+format('l, j F Y') @ UTC=`format('l, j F Y')`, UTC
+format('U') @ UTC=`format('U')`, UTC
+format('c') @ UTC=`format('c')`, UTC
+format('Y-m-d\TH:i:sP') @ UTC=`format(DATE_ATOM)`, UTC
+format('r') @ Europe/Madrid=`format('r')`, Europe/Madrid
+format('Y-m-d H:i:s e T') @ EST=`format('Y-m-d H:i:s e T')`, EST
+date('Y-m-d H:i:s') @ timestamps=`date('Y-m-d H:i:s', $ts)`, default zone Europe/Madrid
+gmdate('Y-m-d H:i:s') @ timestamps=`gmdate('Y-m-d H:i:s', $ts)`
+format('U') @ UTC, before 1970=`format('U')`, UTC, before 1970
+format('c') @ UTC, year about -560=`format('c')`, UTC, year about −560
+DateInterval::format('%Y-%M-%D %H:%I:%S') @ intervals=`DateInterval::format('%Y-%M-%D %H:%I:%S')`
+DateInterval::format('%a days') @ intervals=`DateInterval::format('%a days')`
+DateInterval::format('%R%Y-%M-%D %H:%I:%S') @ intervals, negative fields=`DateInterval::format('%R%Y-%M-%D %H:%I:%S')`, negative fields
