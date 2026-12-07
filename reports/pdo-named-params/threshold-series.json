@@ -1,0 +1,3506 @@
+{
+ "format": 2,
+ "kind": "compare",
+ "harness": 2,
+ "date": "2026-12-04T20:03:16+00:00",
+ "suite": "reports/pdo-named-params/named-params.php",
+ "elapsed_s": 57.8,
+ "complete": true,
+ "config": {
+  "passes": 5,
+  "cpu": 15,
+  "target_ms": 50,
+  "filter": "^prepare",
+  "control": false,
+  "wait_idle": 0,
+  "events": "cycles:u,instructions:u"
+ },
+ "env": {
+  "cpu_model": "AMD Ryzen 9 5950X 16-Core Processor",
+  "kernel": "7.0.0-44-generic",
+  "cpu": 15,
+  "cpu_siblings": "15,31",
+  "hybrid_pcores": null,
+  "cpu_is_pcore": null,
+  "governor": "powersave",
+  "epp": "balance_performance",
+  "turbo": true,
+  "on_ac": null,
+  "load": 0.01513671875,
+  "busy_pct": {
+   "15": 0,
+   "31": 0
+  },
+  "idle_cpu": 1
+ },
+ "groups": [
+  {
+   "name": "m8",
+   "a": "../php-builds/np-master/sapi/cli/php",
+   "b": "../php-builds/np8-map/sapi/cli/php"
+  },
+  {
+   "name": "m16",
+   "a": "../php-builds/np-master/sapi/cli/php",
+   "b": "../php-builds/np-map-fin/sapi/cli/php"
+  },
+  {
+   "name": "m32",
+   "a": "../php-builds/np-master/sapi/cli/php",
+   "b": "../php-builds/np-thr-map-32/sapi/cli/php"
+  }
+ ],
+ "builds": {
+  "../php-builds/np-master/sapi/cli/php": {
+   "php": "../php-builds/np-master/sapi/cli/php",
+   "build": {
+    "name": "np-master",
+    "ref": "e207cb131a3",
+    "commit": "e207cb131a392abcf8d6426f913c3475f36a64b9",
+    "subject": "Merge branch 'PHP-8.6'",
+    "snapshot": false,
+    "base_commit": "e207cb131a392abcf8d6426f913c3475f36a64b9",
+    "base_subject": "Merge branch 'PHP-8.6'",
+    "built_at": "2026-12-04T18:27:08+00:00",
+    "configure": "--disable-all --disable-cgi --disable-phpdbg --enable-cli --enable-werror --enable-pdo --with-pdo-sqlite --with-pdo-mysql --with-pdo-pgsql --with-pdo-odbc=unixODBC,/usr --enable-mysqlnd",
+    "cflags": "-fno-common -Wstrict-prototypes -Wformat-truncation -Wlogical-op -Wduplicated-cond -Wno-clobbered -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -fstack-protector-strong -fpic -fpie -O2 -g -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -ffp-contract=off -fvisibility=hidden -DNDEBUG -Wimplicit-fallthrough=1 -Wno-unused-but-set-global -DZEND_SIGNALS -Werror $(PROF_FLAGS)",
+    "cflags_user": "-fstack-protector-strong -fpic -fpie -O2 -g -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64",
+    "ldflags": "-Wl,-O1 -pie",
+    "profile": "docker",
+    "config_key": "de695ae55cce18ac9e9b02cd49d883a2f4aab9e1",
+    "cc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "cc_command": "gcc",
+    "configure_extra": "--enable-pdo --with-pdo-sqlite --with-pdo-mysql --with-pdo-pgsql --with-pdo-odbc=unixODBC,/usr --enable-mysqlnd",
+    "pr": null,
+    "version": "8.7.0-dev",
+    "debug": false,
+    "slim": false
+   },
+   "info": {
+    "version": "8.7.0-dev",
+    "debug": false,
+    "zts": false,
+    "arch": "x86_64",
+    "binary": "../php-builds/np-master/sapi/cli/php"
+   },
+   "sha1": "2846f20b68e0d7f0b70cb6157010a7a55d15fac8"
+  },
+  "../php-builds/np8-map/sapi/cli/php": {
+   "php": "../php-builds/np8-map/sapi/cli/php",
+   "build": {
+    "name": "np8-map",
+    "ref": "pdo-named-param-map",
+    "commit": "7760ac0f1349f8c27e01aa763ad5dbf2ec9dce6d",
+    "subject": "ext/pdo: Look up named parameters in a table when rewriting to positional",
+    "snapshot": false,
+    "base_commit": "7760ac0f1349f8c27e01aa763ad5dbf2ec9dce6d",
+    "base_subject": "ext/pdo: Look up named parameters in a table when rewriting to positional",
+    "built_at": "2026-12-04T19:30:03+00:00",
+    "configure": "--disable-all --disable-cgi --disable-phpdbg --enable-cli --enable-werror --enable-pdo --with-pdo-sqlite --with-pdo-mysql --with-pdo-pgsql --with-pdo-odbc=unixODBC,/usr --enable-mysqlnd",
+    "cflags": "-fno-common -Wstrict-prototypes -Wformat-truncation -Wlogical-op -Wduplicated-cond -Wno-clobbered -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -fstack-protector-strong -fpic -fpie -O2 -g -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -ffp-contract=off -fvisibility=hidden -DNDEBUG -Wimplicit-fallthrough=1 -Wno-unused-but-set-global -DZEND_SIGNALS -Werror $(PROF_FLAGS)",
+    "cflags_user": "-fstack-protector-strong -fpic -fpie -O2 -g -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64",
+    "ldflags": "-Wl,-O1 -pie",
+    "profile": "docker",
+    "config_key": "de695ae55cce18ac9e9b02cd49d883a2f4aab9e1",
+    "cc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "cc_command": "gcc",
+    "configure_extra": "--enable-pdo --with-pdo-sqlite --with-pdo-mysql --with-pdo-pgsql --with-pdo-odbc=unixODBC,/usr --enable-mysqlnd",
+    "pr": null,
+    "version": "8.7.0-dev",
+    "debug": false,
+    "slim": false
+   },
+   "info": {
+    "version": "8.7.0-dev",
+    "debug": false,
+    "zts": false,
+    "arch": "x86_64",
+    "binary": "../php-builds/np8-map/sapi/cli/php"
+   },
+   "sha1": "b43419b25f4c8d1730e82f9d4cbb8b06112e73f1"
+  },
+  "../php-builds/np-map-fin/sapi/cli/php": {
+   "php": "../php-builds/np-map-fin/sapi/cli/php",
+   "build": {
+    "name": "np-map-fin",
+    "ref": "pdo-named-param-map",
+    "commit": "2499a0e3386fb5d28cdc5c01b8f9c032d964effc",
+    "subject": "ext/pdo: Look up named parameters in a table when rewriting to positional",
+    "snapshot": false,
+    "base_commit": "2499a0e3386fb5d28cdc5c01b8f9c032d964effc",
+    "base_subject": "ext/pdo: Look up named parameters in a table when rewriting to positional",
+    "built_at": "2026-12-04T19:14:55+00:00",
+    "configure": "--disable-all --disable-cgi --disable-phpdbg --enable-cli --enable-werror --enable-pdo --with-pdo-sqlite --with-pdo-mysql --with-pdo-pgsql --with-pdo-odbc=unixODBC,/usr --enable-mysqlnd",
+    "cflags": "-fno-common -Wstrict-prototypes -Wformat-truncation -Wlogical-op -Wduplicated-cond -Wno-clobbered -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -fstack-protector-strong -fpic -fpie -O2 -g -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -ffp-contract=off -fvisibility=hidden -DNDEBUG -Wimplicit-fallthrough=1 -Wno-unused-but-set-global -DZEND_SIGNALS -Werror $(PROF_FLAGS)",
+    "cflags_user": "-fstack-protector-strong -fpic -fpie -O2 -g -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64",
+    "ldflags": "-Wl,-O1 -pie",
+    "profile": "docker",
+    "config_key": "de695ae55cce18ac9e9b02cd49d883a2f4aab9e1",
+    "cc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "cc_command": "gcc",
+    "configure_extra": "--enable-pdo --with-pdo-sqlite --with-pdo-mysql --with-pdo-pgsql --with-pdo-odbc=unixODBC,/usr --enable-mysqlnd",
+    "pr": null,
+    "version": "8.7.0-dev",
+    "debug": false,
+    "slim": false
+   },
+   "info": {
+    "version": "8.7.0-dev",
+    "debug": false,
+    "zts": false,
+    "arch": "x86_64",
+    "binary": "../php-builds/np-map-fin/sapi/cli/php"
+   },
+   "sha1": "1e6beb65dcb8ab91617e0383358172a51c09f7ff"
+  },
+  "../php-builds/np-thr-map-32/sapi/cli/php": {
+   "php": "../php-builds/np-thr-map-32/sapi/cli/php",
+   "build": {
+    "name": "np-thr-map-32",
+    "ref": "np-thr-pdo-named-param-map-32",
+    "commit": "f09ae924807cfa10bb0fa8bf781960ec2356de2b",
+    "subject": "threshold 32",
+    "snapshot": false,
+    "base_commit": "f09ae924807cfa10bb0fa8bf781960ec2356de2b",
+    "base_subject": "threshold 32",
+    "built_at": "2026-12-04T19:18:11+00:00",
+    "configure": "--disable-all --disable-cgi --disable-phpdbg --enable-cli --enable-werror --enable-pdo --with-pdo-sqlite --with-pdo-mysql --with-pdo-pgsql --with-pdo-odbc=unixODBC,/usr --enable-mysqlnd",
+    "cflags": "-fno-common -Wstrict-prototypes -Wformat-truncation -Wlogical-op -Wduplicated-cond -Wno-clobbered -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -fstack-protector-strong -fpic -fpie -O2 -g -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -ffp-contract=off -fvisibility=hidden -DNDEBUG -Wimplicit-fallthrough=1 -Wno-unused-but-set-global -DZEND_SIGNALS -Werror $(PROF_FLAGS)",
+    "cflags_user": "-fstack-protector-strong -fpic -fpie -O2 -g -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64",
+    "ldflags": "-Wl,-O1 -pie",
+    "profile": "docker",
+    "config_key": "de695ae55cce18ac9e9b02cd49d883a2f4aab9e1",
+    "cc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "cc_command": "gcc",
+    "configure_extra": "--enable-pdo --with-pdo-sqlite --with-pdo-mysql --with-pdo-pgsql --with-pdo-odbc=unixODBC,/usr --enable-mysqlnd",
+    "pr": null,
+    "version": "8.7.0-dev",
+    "debug": false,
+    "slim": false
+   },
+   "info": {
+    "version": "8.7.0-dev",
+    "debug": false,
+    "zts": false,
+    "arch": "x86_64",
+    "binary": "../php-builds/np-thr-map-32/sapi/cli/php"
+   },
+   "sha1": "8a9290fc128fa3f34381dcc160433c8cb0914ef4"
+  }
+ },
+ "sources": {
+  "suite": "b76e4d424ace345e6e1280579aa9986a9af4240f",
+  "harness": "c3113f45c2a11bcb63f0b1fb7a4e44ef6843325d",
+  "corpus": "e5c81343e158d86e921e121508cb8b101980f980"
+ },
+ "machine_warnings": [
+  "CPU governor is 'powersave': frequency scaling adds noise (sudo ./bench tune on)",
+  "turbo boost is on: thermal and frequency drift between rounds (sudo ./bench tune on)"
+ ],
+ "cases": {
+  "prepare() + execute() @ sqlite named P=8": {
+   "input_len": 47,
+   "input_chars": null,
+   "n": 9705
+  },
+  "prepare() + execute() @ sqlite named P=12": {
+   "input_len": 48,
+   "input_chars": null,
+   "n": 8009
+  },
+  "prepare() + execute() @ sqlite named P=16": {
+   "input_len": 48,
+   "input_chars": null,
+   "n": 6572
+  },
+  "prepare() + execute() @ sqlite named P=24": {
+   "input_len": 48,
+   "input_chars": null,
+   "n": 4749
+  },
+  "prepare() + execute() @ sqlite named P=32": {
+   "input_len": 48,
+   "input_chars": null,
+   "n": 3611
+  },
+  "prepare() + execute() @ sqlite named P=100": {
+   "input_len": 49,
+   "input_chars": null,
+   "n": 846
+  },
+  "prepare() + execute() @ mysql named P=8": {
+   "input_len": 46,
+   "input_chars": null,
+   "n": 355
+  },
+  "prepare() + execute() @ mysql named P=12": {
+   "input_len": 47,
+   "input_chars": null,
+   "n": 366
+  },
+  "prepare() + execute() @ mysql named P=16": {
+   "input_len": 47,
+   "input_chars": null,
+   "n": 342
+  },
+  "prepare() + execute() @ mysql named P=24": {
+   "input_len": 47,
+   "input_chars": null,
+   "n": 341
+  },
+  "prepare() + execute() @ mysql named P=32": {
+   "input_len": 47,
+   "input_chars": null,
+   "n": 334
+  },
+  "prepare() + execute() @ mysql named P=100": {
+   "input_len": 48,
+   "input_chars": null,
+   "n": 237
+  }
+ },
+ "warnings": [],
+ "marks": [],
+ "rows": [
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   237477572,
+   548572127,
+   9853766,
+   16335536
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   238514142,
+   548603011,
+   9940795,
+   16328302
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   239728124,
+   548600182,
+   9838273,
+   16333853
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   239494742,
+   548577086,
+   9894077,
+   16331025
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   237923710,
+   548572724,
+   9833087,
+   16339986
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   248218786,
+   548602828,
+   9879304,
+   16333487
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   241351341,
+   548602031,
+   9843795,
+   16332917
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   240124203,
+   548569515,
+   9901202,
+   16337971
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   241852128,
+   548570108,
+   9885702,
+   16332579
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   239392895,
+   548600265,
+   9922474,
+   16335302
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   239947491,
+   586378515,
+   9918591,
+   16317062
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   242351306,
+   586403163,
+   9890591,
+   16317940
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   239088055,
+   586405086,
+   9987046,
+   16314981
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   243369959,
+   586377308,
+   10127057,
+   16312970
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   249956975,
+   586376419,
+   9822564,
+   16313366
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   241665260,
+   586399275,
+   9947253,
+   16313570
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   240526654,
+   586405527,
+   10035143,
+   16307978
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   241781605,
+   586377154,
+   9884855,
+   16312298
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   242236251,
+   586382694,
+   9765991,
+   16318144
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   243335518,
+   586399968,
+   9905442,
+   16315213
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   243594211,
+   616770056,
+   9955748,
+   16306578
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   243037013,
+   616789100,
+   9919378,
+   16314832
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   242415276,
+   616786016,
+   9935265,
+   16308959
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   243435879,
+   616768778,
+   9890818,
+   16307606
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   238201019,
+   616770121,
+   9801953,
+   16304346
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   242310481,
+   616795075,
+   9867698,
+   16314884
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   240929775,
+   616789683,
+   9869245,
+   16305181
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   241484589,
+   616770190,
+   9959522,
+   16306120
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   239956141,
+   616772885,
+   9858333,
+   16307978
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   245881612,
+   616794190,
+   9988417,
+   16306539
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   239782838,
+   653624859,
+   9881305,
+   16320247
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   246488468,
+   653640204,
+   9941827,
+   16320133
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   245757664,
+   653642540,
+   9915289,
+   16326238
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   241185809,
+   653623668,
+   10037036,
+   16321738
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   246062979,
+   653628822,
+   9901308,
+   16321471
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   244663488,
+   653639211,
+   10062509,
+   16317226
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   241812868,
+   653636791,
+   9887918,
+   16325244
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   240658720,
+   653630107,
+   9895048,
+   16324154
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   243528276,
+   653625780,
+   9942795,
+   16320347
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   241887831,
+   653639431,
+   9901437,
+   16324820
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   238134712,
+   671499520,
+   9896566,
+   16364988
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   238595464,
+   671508610,
+   9901721,
+   16364244
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   239460121,
+   671514199,
+   10854767,
+   16369931
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   240234476,
+   671497349,
+   10158030,
+   16366244
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   237063379,
+   671505270,
+   9894652,
+   16368576
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   241488507,
+   671509127,
+   9932819,
+   16367093
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   241976161,
+   671514189,
+   9919789,
+   16369163
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   237932744,
+   671501780,
+   10108061,
+   16369746
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   237118541,
+   671495533,
+   10118918,
+   16362529
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   241175280,
+   671515979,
+   9964053,
+   16367669
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   240878253,
+   752250018,
+   10349327,
+   17396785
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   240808307,
+   752252345,
+   10231827,
+   17394530
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   239558076,
+   752252977,
+   10272114,
+   17396847
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   240672787,
+   752247329,
+   10295389,
+   17390013
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   239935790,
+   752247563,
+   10112475,
+   17394951
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   240710684,
+   752252774,
+   10209640,
+   17391550
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   241317995,
+   752252163,
+   10235427,
+   17394555
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   239777673,
+   752250512,
+   10440019,
+   17398411
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   241259888,
+   752249565,
+   10236714,
+   17395007
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   240983605,
+   752253636,
+   10527448,
+   17396696
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   23832128,
+   28885347,
+   9792327,
+   15919249
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   22806920,
+   29026821,
+   9745668,
+   15915994
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   23266384,
+   29025415,
+   9637419,
+   15919384
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   23107371,
+   28880540,
+   9710194,
+   15914744
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   22244028,
+   28885567,
+   9710167,
+   15914524
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   23637204,
+   29026694,
+   9682242,
+   15919759
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   22881109,
+   29028040,
+   9803508,
+   15919824
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   23010975,
+   28886175,
+   9826506,
+   15911779
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   22633400,
+   28885658,
+   9702667,
+   15918759
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   22935943,
+   29026457,
+   9718293,
+   15920682
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   24049383,
+   32668419,
+   9870983,
+   15939033
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   24409388,
+   32718582,
+   9671810,
+   15934998
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   24131697,
+   32721555,
+   9595597,
+   15932859
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   24206638,
+   32666840,
+   9803085,
+   15937768
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   24339875,
+   32663670,
+   9791920,
+   15933651
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   25144635,
+   32718916,
+   9835708,
+   15936709
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   24147524,
+   32716106,
+   9806979,
+   15934116
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   25236866,
+   32661601,
+   9853890,
+   15931997
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   24320246,
+   32663911,
+   9705582,
+   15939705
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   24958372,
+   32719119,
+   9857246,
+   15934299
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   24992068,
+   34865050,
+   9802320,
+   15956146
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   24793145,
+   34771165,
+   9781891,
+   15955658
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   23638888,
+   34771460,
+   9716047,
+   15955450
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   24585741,
+   34867300,
+   9837648,
+   15952997
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   23931584,
+   34863184,
+   9823130,
+   15951189
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   25161397,
+   34773051,
+   9625599,
+   15953757
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   24488257,
+   34769204,
+   9663649,
+   15960305
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   24635353,
+   34870064,
+   9933494,
+   15948796
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   24114304,
+   34870408,
+   9652302,
+   15958767
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   25417639,
+   34771401,
+   9728972,
+   15958747
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   27306666,
+   42240145,
+   9781201,
+   15992914
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   27043574,
+   41227157,
+   9747041,
+   15989431
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   26549043,
+   41230768,
+   9584751,
+   15989622
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   26750598,
+   42239387,
+   9987071,
+   15994215
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   26204456,
+   42241390,
+   9782114,
+   15995568
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   27150854,
+   41236553,
+   9717419,
+   15991096
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   26607543,
+   41229386,
+   9610896,
+   15986913
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   26977407,
+   42242155,
+   9814569,
+   15996283
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   26565850,
+   42241308,
+   9677176,
+   15993375
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   27552780,
+   41230235,
+   9708670,
+   15994296
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   28943290,
+   49608548,
+   9717348,
+   16032230
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   28320011,
+   46886691,
+   9706702,
+   16019749
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   28035313,
+   46885659,
+   9711276,
+   16023385
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   28974051,
+   49607245,
+   9740772,
+   16028362
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   27779092,
+   49609605,
+   9795441,
+   16029530
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   28935436,
+   46887489,
+   9878838,
+   16023940
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   28063870,
+   46889150,
+   9628572,
+   16031190
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   28750300,
+   49605388,
+   10016719,
+   16035045
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   28871491,
+   49605955,
+   9901789,
+   16031181
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   29411302,
+   46889871,
+   9832230,
+   16030229
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   44966177,
+   112310098,
+   9884535,
+   16488791
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   33921271,
+   75985633,
+   10070093,
+   16330154
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   33396270,
+   75984808,
+   9775987,
+   16336425
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   45053723,
+   112308916,
+   9900051,
+   16480607
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   44100459,
+   112309300,
+   9913451,
+   16486002
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   35378578,
+   75984190,
+   9931338,
+   16338152
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   33317235,
+   75988397,
+   9978307,
+   16334719
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   45166982,
+   112309364,
+   10030577,
+   16485352
+  ],
+  [
+   "m8",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   44491265,
+   112308897,
+   9981199,
+   16488676
+  ],
+  [
+   "m8",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   33700744,
+   75987702,
+   9852499,
+   16331443
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   246947264,
+   548574128,
+   9992797,
+   16334881
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   244403265,
+   548602760,
+   9922710,
+   16334998
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   237298400,
+   548597370,
+   9824456,
+   16337416
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   241399032,
+   548565717,
+   9954614,
+   16334549
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   239521294,
+   548570956,
+   9875816,
+   16336438
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   239674820,
+   548602507,
+   9907249,
+   16335671
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   238978309,
+   548599021,
+   9866070,
+   16336367
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   239038146,
+   548568598,
+   9946070,
+   16335643
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   242544492,
+   548578189,
+   9863923,
+   16332061
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   241298605,
+   548597387,
+   9924259,
+   16334267
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   240852168,
+   586376770,
+   9948660,
+   16313836
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   241239040,
+   586400279,
+   9897206,
+   16313241
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   245983236,
+   586400628,
+   9872137,
+   16314941
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   241650677,
+   586376296,
+   9936098,
+   16314462
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   239625197,
+   586379331,
+   9861757,
+   16316784
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   243517332,
+   586405269,
+   9842783,
+   16312231
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   246266117,
+   586402194,
+   9954697,
+   16314299
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   241083952,
+   586373783,
+   9923065,
+   16311615
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   241466141,
+   586378714,
+   9850033,
+   16314458
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   245019377,
+   586402391,
+   9907814,
+   16319090
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   241941826,
+   616763389,
+   10193259,
+   16302952
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   241845322,
+   616786385,
+   9878416,
+   16307157
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   239177404,
+   616788869,
+   9874549,
+   16303916
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   242872993,
+   616767734,
+   9869768,
+   16308808
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   242539608,
+   616773283,
+   9879268,
+   16306892
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   242643386,
+   616786402,
+   9891215,
+   16307785
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   247509472,
+   616788629,
+   9825632,
+   16307734
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   242384311,
+   616764291,
+   9901172,
+   16311915
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   238309705,
+   616768696,
+   9893056,
+   16307457
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   240576907,
+   616791529,
+   9915441,
+   16309810
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   239958665,
+   653620118,
+   9911114,
+   16324937
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   242970081,
+   653643126,
+   9899624,
+   16321172
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   242289224,
+   653642752,
+   9833369,
+   16319400
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   243755966,
+   653629404,
+   9808913,
+   16328556
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   240797792,
+   653627219,
+   9784542,
+   16325074
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   251113516,
+   653640388,
+   9896330,
+   16326308
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   240627150,
+   653641193,
+   9827765,
+   16325791
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   242710888,
+   653628128,
+   9914119,
+   16324187
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   241767354,
+   653627669,
+   9858661,
+   16322544
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   242632556,
+   653636520,
+   9891713,
+   16323092
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   237438061,
+   671505311,
+   9908275,
+   16366562
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   237853943,
+   671508305,
+   10103536,
+   16372580
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   238727530,
+   671507515,
+   9974677,
+   16365371
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   238566640,
+   671500387,
+   9936275,
+   16371397
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   237793610,
+   671498605,
+   9863142,
+   16371820
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   239707226,
+   671510902,
+   9814272,
+   16364516
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   240080083,
+   671517538,
+   9910979,
+   16366313
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   236142281,
+   671500169,
+   10055205,
+   16368576
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   240493874,
+   671506354,
+   9837677,
+   16362184
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   240514701,
+   671518881,
+   9875441,
+   16365226
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   240249856,
+   752246811,
+   10270769,
+   17394248
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   240492246,
+   752254412,
+   10281055,
+   17401411
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   240322841,
+   752250641,
+   10313657,
+   17394044
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   240642854,
+   752250919,
+   10362528,
+   17388602
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   239543969,
+   752250749,
+   10249340,
+   17396989
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   240924672,
+   752251502,
+   10356974,
+   17390260
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   240175709,
+   752255864,
+   10227067,
+   17392351
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   240300036,
+   752247665,
+   10409748,
+   17393803
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   239614098,
+   752244692,
+   10249197,
+   17392604
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   243412991,
+   752258602,
+   10375302,
+   17391283
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   23372637,
+   28885580,
+   9939921,
+   15916385
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   23268707,
+   28886457,
+   9786180,
+   15920073
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   22944882,
+   28895124,
+   9686317,
+   15923058
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   22602293,
+   28884472,
+   9746105,
+   15913903
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   22221539,
+   28887358,
+   9771085,
+   15923615
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   23110035,
+   28892267,
+   9833472,
+   15918613
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   22091529,
+   28892793,
+   9690426,
+   15916955
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   23481476,
+   28879254,
+   9680820,
+   15916215
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   21979594,
+   28880568,
+   9735571,
+   15921680
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   22532500,
+   28891230,
+   9726275,
+   15915850
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   24020760,
+   32667020,
+   9689704,
+   15931858
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   24405919,
+   32677762,
+   9911938,
+   15931421
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   24529267,
+   32678771,
+   9703016,
+   15940415
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   24617736,
+   32670935,
+   9709414,
+   15931928
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   23813555,
+   32666111,
+   9756298,
+   15932978
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   24689568,
+   32679488,
+   9796829,
+   15938971
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   24542267,
+   32678442,
+   9744575,
+   15937994
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   24788773,
+   32662714,
+   9668951,
+   15935201
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   23241120,
+   32663782,
+   9827868,
+   15931783
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   24607789,
+   32671867,
+   9835287,
+   15929227
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   24077597,
+   34867737,
+   9869874,
+   15952441
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   24708799,
+   34773978,
+   9856839,
+   15948880
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   23590017,
+   34772796,
+   9825038,
+   15948805
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   24469963,
+   34867158,
+   10100298,
+   15950056
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   24008489,
+   34862882,
+   9733159,
+   15952044
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   25484160,
+   34773021,
+   9683421,
+   15955061
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   24554442,
+   34765420,
+   9617941,
+   15955630
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   24312596,
+   34865386,
+   9831846,
+   15956115
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   23852744,
+   34867931,
+   9582039,
+   15951501
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   24594531,
+   34767670,
+   9828840,
+   15954398
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   26600521,
+   42241417,
+   9649111,
+   15992385
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   26417645,
+   41230482,
+   9865806,
+   15992991
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   26183975,
+   41229722,
+   9889020,
+   15985747
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   26793282,
+   42240349,
+   9712998,
+   15992619
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   25572018,
+   42242561,
+   9918917,
+   15992552
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   26293832,
+   41227951,
+   9832825,
+   15994807
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   25866789,
+   41234070,
+   9675636,
+   15991147
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   27009819,
+   42236818,
+   9908956,
+   15992553
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   25790898,
+   42244643,
+   9816778,
+   15995352
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   27200642,
+   41229151,
+   9848713,
+   15995112
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   28856284,
+   49609017,
+   9849495,
+   16034398
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   27985979,
+   46887069,
+   9717623,
+   16029483
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   28123305,
+   46887777,
+   9737903,
+   16026697
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   28500442,
+   49609444,
+   9805478,
+   16034296
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   27872006,
+   49603137,
+   9731320,
+   16033964
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   28093094,
+   46892296,
+   9925783,
+   16027582
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   27074313,
+   46882309,
+   9751189,
+   16028856
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   28555811,
+   49612215,
+   9804022,
+   16030765
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   27843312,
+   49608372,
+   9777392,
+   16033489
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   28196670,
+   46882020,
+   9799666,
+   16023672
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   44750962,
+   112317237,
+   9960877,
+   16481289
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   34024344,
+   75987041,
+   9891468,
+   16334687
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   33011832,
+   75992275,
+   9718424,
+   16329674
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   45235233,
+   112313234,
+   10124559,
+   16483718
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   46304642,
+   112307505,
+   14684744,
+   16488571
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   34529660,
+   75990371,
+   9875102,
+   16331753
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   33902010,
+   75992261,
+   9933279,
+   16332660
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   45285255,
+   112311253,
+   9995932,
+   16484804
+  ],
+  [
+   "m16",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   44430279,
+   112314829,
+   9801442,
+   16483616
+  ],
+  [
+   "m16",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   33825993,
+   75992270,
+   9865948,
+   16328246
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   240487285,
+   548569520,
+   9899858,
+   16337511
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   238908745,
+   548601394,
+   9929128,
+   16331197
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   238627327,
+   548597264,
+   9999298,
+   16337657
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   242814282,
+   548570239,
+   9927646,
+   16332888
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   239562071,
+   548571971,
+   9871446,
+   16333835
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   240159889,
+   548599571,
+   9892363,
+   16336463
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   241906443,
+   548603123,
+   9854997,
+   16335840
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   237271447,
+   548574096,
+   9944552,
+   16339136
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=8",
+   241705696,
+   548571581,
+   9837267,
+   16332533
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=8",
+   240167758,
+   548600232,
+   9923693,
+   16334475
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   239330593,
+   586378699,
+   9835476,
+   16310867
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   243092801,
+   586400735,
+   9908639,
+   16314617
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   241724846,
+   586400807,
+   9764095,
+   16313948
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   241180538,
+   586376127,
+   9935133,
+   16316782
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   237105067,
+   586378610,
+   9829487,
+   16314665
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   243464403,
+   586406753,
+   9923135,
+   16312347
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   242994791,
+   586406122,
+   9827727,
+   16312896
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   238403532,
+   586378941,
+   9826869,
+   16313916
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=12",
+   241003720,
+   586383037,
+   9811486,
+   16312377
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=12",
+   241366690,
+   586402971,
+   9960216,
+   16313583
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   240647148,
+   616767656,
+   9901956,
+   16309774
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   244226105,
+   616793702,
+   9948124,
+   16307461
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   243131202,
+   616785396,
+   9908642,
+   16308174
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   246209341,
+   616764648,
+   9893090,
+   16310826
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   242340040,
+   616769679,
+   9892272,
+   16311274
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   245225662,
+   616792398,
+   9839981,
+   16309513
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   240621951,
+   616788179,
+   10263814,
+   16303831
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   244177870,
+   616768824,
+   9921686,
+   16308542
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=16",
+   241072147,
+   616771334,
+   9839718,
+   16307203
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=16",
+   242652103,
+   616789913,
+   9892014,
+   16308655
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   242225746,
+   653624583,
+   9897763,
+   16321151
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   242960562,
+   653638361,
+   9913817,
+   16320953
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   242849238,
+   653638083,
+   10104948,
+   16324635
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   241897694,
+   653623636,
+   10022919,
+   16323751
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   239999000,
+   653626292,
+   9825974,
+   16323479
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   242922659,
+   653639470,
+   9955081,
+   16325685
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   242093546,
+   653634505,
+   9830982,
+   16324966
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   240006065,
+   653628318,
+   9959009,
+   16327722
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=24",
+   238985831,
+   653626044,
+   9792683,
+   16317820
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=24",
+   242506269,
+   653644330,
+   9934753,
+   16321161
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   241711222,
+   671503530,
+   9888854,
+   16367879
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   243370585,
+   671517176,
+   9997309,
+   16358186
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   238379165,
+   671508412,
+   9835010,
+   16367088
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   239649963,
+   671508283,
+   9904345,
+   16368534
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   239359076,
+   671504511,
+   9869878,
+   16366689
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   238305035,
+   671509835,
+   9914899,
+   16365826
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   239614045,
+   671517723,
+   9849563,
+   16362193
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   239139926,
+   671507328,
+   9809570,
+   16366062
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=32",
+   237337603,
+   671503386,
+   9935949,
+   16364091
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=32",
+   238048786,
+   671515705,
+   9859183,
+   16370544
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   241330433,
+   752251865,
+   10251505,
+   17395493
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   240871146,
+   752253133,
+   10580842,
+   17391282
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   240447534,
+   752255640,
+   10407147,
+   17391863
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   240568361,
+   752250227,
+   10408019,
+   17394160
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   239883851,
+   752247487,
+   10342560,
+   17398983
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   240801540,
+   752255851,
+   10425927,
+   17398452
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   241085083,
+   752253627,
+   10458524,
+   17396472
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   240137185,
+   752245326,
+   10375517,
+   17394370
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ sqlite named P=100",
+   241566340,
+   752245999,
+   10537580,
+   17396669
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ sqlite named P=100",
+   242387567,
+   752248109,
+   10421634,
+   17391239
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   22843653,
+   28880702,
+   10087964,
+   15915939
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   23036924,
+   28889894,
+   9820152,
+   15918677
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   22415177,
+   28893002,
+   9777257,
+   15917679
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   23203235,
+   28881415,
+   9859932,
+   15920892
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   22375706,
+   28885026,
+   9615639,
+   15915900
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   23484386,
+   28888850,
+   9831878,
+   15917110
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   22004349,
+   28892757,
+   9655564,
+   15917808
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   22501657,
+   28883095,
+   9822987,
+   15919551
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=8",
+   21918104,
+   28878489,
+   9678852,
+   15920359
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=8",
+   22566911,
+   28885285,
+   9764888,
+   15915012
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   24527319,
+   32666039,
+   9860792,
+   15937993
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   24740427,
+   32676346,
+   9779416,
+   15938205
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   23469450,
+   32674280,
+   9689084,
+   15935767
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   24050755,
+   32664953,
+   9770652,
+   15935534
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   23525027,
+   32662422,
+   9865832,
+   15936784
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   25046442,
+   32677656,
+   9872619,
+   15942623
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   23843303,
+   32671696,
+   9761071,
+   15934562
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   24581828,
+   32669930,
+   9725418,
+   15935379
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=12",
+   23561986,
+   32661925,
+   9733926,
+   15937016
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=12",
+   24054408,
+   32677347,
+   9700207,
+   15933254
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   24332086,
+   34865968,
+   9807791,
+   15954623
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   24539460,
+   34877863,
+   9694152,
+   15954479
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   24316019,
+   34878667,
+   9786797,
+   15955715
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   24114711,
+   34866774,
+   9800558,
+   15955471
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   23761293,
+   34868017,
+   9740998,
+   15952646
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   23905251,
+   34878621,
+   9781503,
+   15960870
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   23878797,
+   34877813,
+   9849024,
+   15957464
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   24135375,
+   34869777,
+   9805568,
+   15951684
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=16",
+   23529811,
+   34867209,
+   9769792,
+   15949313
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=16",
+   24247401,
+   34879718,
+   10331152,
+   15953061
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   26543526,
+   42238068,
+   9830249,
+   15991120
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   26358726,
+   42258647,
+   9779025,
+   15995690
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   25703329,
+   42257907,
+   9654767,
+   15992089
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   26287188,
+   42239560,
+   9822656,
+   15995795
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   25744648,
+   42239243,
+   9701193,
+   15995027
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   26550764,
+   42266735,
+   9764577,
+   15990160
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   26156319,
+   42264244,
+   9613683,
+   15993859
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   26496274,
+   42244469,
+   9924277,
+   15993669
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=24",
+   26136671,
+   42241266,
+   9737229,
+   15999480
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=24",
+   26876381,
+   42262575,
+   9810098,
+   15997837
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   28654878,
+   49611125,
+   9910015,
+   16032775
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   28879248,
+   46885184,
+   9796047,
+   16026366
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   26703788,
+   46883329,
+   9717012,
+   16025366
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   28201283,
+   49608122,
+   9781130,
+   16037218
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   27624152,
+   49606661,
+   9875311,
+   16031522
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   27941622,
+   46888921,
+   9816901,
+   16031433
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   27048829,
+   46879481,
+   9735896,
+   16025576
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   28827333,
+   49606362,
+   9887693,
+   16035907
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=32",
+   27434798,
+   49610607,
+   9650394,
+   16031835
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=32",
+   27727950,
+   46885491,
+   9831222,
+   16020914
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   44788622,
+   112314769,
+   9986762,
+   16481848
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   33683450,
+   75994618,
+   9804199,
+   16337632
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   33402226,
+   75987786,
+   9765182,
+   16333130
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   44766429,
+   112314233,
+   9875380,
+   16483714
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   44291893,
+   112309754,
+   9839183,
+   16485837
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   33876403,
+   75992135,
+   9856615,
+   16335686
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   33035575,
+   75986726,
+   9767192,
+   16330542
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   44828177,
+   112307065,
+   10019756,
+   16485184
+  ],
+  [
+   "m32",
+   "a",
+   "prepare() + execute() @ mysql named P=100",
+   44365421,
+   112314047,
+   9772933,
+   16482158
+  ],
+  [
+   "m32",
+   "b",
+   "prepare() + execute() @ mysql named P=100",
+   34101446,
+   75990867,
+   9817227,
+   16332464
+  ]
+ ]
+}

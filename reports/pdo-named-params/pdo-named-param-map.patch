@@ -1,0 +1,220 @@
+From 9ce56fa29afdc51b83024bb8678eac41ae97396b Mon Sep 17 00:00:00 2001
+From: Artem Ukrainskiy <art.ukrainskiy@gmail.com>
+Date: Fri, 4 Dec 2026 19:12:44 +0000
+Subject: [PATCH] ext/pdo: Look up named parameters in a table when rewriting
+ to positional
+
+When named placeholders are rewritten to positional ones (PDO_MySQL
+with native prepares, PDO_ODBC), each bound name was found by a scan
+of bound_param_map, O(P^2) on every execute() that passes an array.
+Statements with 16 or more placeholders now build a table from a name
+to its first position, kept in the new pdo_stmt_t.bound_param_names.
+
+PDO_MySQL execute() with 100 named parameters: 47-51% fewer cycles,
+with 1000: 92-93% fewer (GCC 15 and clang 21, Ryzen 9 5950X).
+---
+ UPGRADING                                     |  2 +
+ UPGRADING.INTERNALS                           |  6 +++
+ ext/pdo/pdo_sql_parser.re                     |  6 +++
+ ext/pdo/pdo_stmt.c                            | 47 ++++++++++++++++++-
+ ext/pdo/php_pdo_driver.h                      |  3 ++
+ ...repare_native_many_named_placeholders.phpt | 47 +++++++++++++++++++
+ 6 files changed, 110 insertions(+), 1 deletion(-)
+ create mode 100644 ext/pdo_mysql/tests/pdo_mysql_prepare_native_many_named_placeholders.phpt
+
+diff --git a/UPGRADING b/UPGRADING
+index ab5e4d1e83..7f23ede7e6 100644
+--- a/UPGRADING
++++ b/UPGRADING
+@@ -312,6 +312,8 @@ PHP 8.7 UPGRADE NOTES
+ - PDO:
+   . Improved performance of fetching rows with PDO::FETCH_BOTH, the default
+     fetch mode, for results with more than 4 columns.
++  . Improved performance of binding named parameters for statements with many
++    of them in PDO_MySQL with native prepared statements and in PDO_ODBC.
+ 
+ - PDO_PGSQL:
+   . Improved performance of the SQL parser that handles placeholders in
+diff --git a/UPGRADING.INTERNALS b/UPGRADING.INTERNALS
+index 9a4d24cefd..2cf3d0ce51 100644
+--- a/UPGRADING.INTERNALS
++++ b/UPGRADING.INTERNALS
+@@ -151,6 +151,12 @@ PHP 8.7 INTERNALS UPGRADE NOTES
+   . The MYSQLND_STATS_LOCK() and MYSQLND_STATS_UNLOCK() macros were removed.
+     MYSQLND_STATS_UPDATE_VALUE() is now an expression instead of a block.
+ 
++- PDO:
++  . Added pdo_stmt_t.bound_param_names. When named placeholders are rewritten
++    to positional ones, it maps a parameter name to its first position. PDO
++    builds it on the first lookup by name for statements with 16 or more
++    placeholders, and frees it. It is NULL otherwise.
++
+ - Session:
+   . The module_number member of php_ps_globals was removed.
+ 
+diff --git a/ext/pdo/pdo_sql_parser.re b/ext/pdo/pdo_sql_parser.re
+index eae2f8b483..c903112a38 100644
+--- a/ext/pdo/pdo_sql_parser.re
++++ b/ext/pdo/pdo_sql_parser.re
+@@ -418,6 +418,12 @@ rewrite:
+ 			zend_hash_init(stmt->bound_param_map, 13, NULL, free_param_name, 0);
+ 		}
+ 
++		if (stmt->bound_param_names) {
++			zend_hash_destroy(stmt->bound_param_names);
++			FREE_HASHTABLE(stmt->bound_param_names);
++			stmt->bound_param_names = NULL;
++		}
++
+ 		for (plc = placeholders; plc; plc = plc->next) {
+ 			zend_string *name = zend_string_init(plc->pos, plc->len, 0);
+ 			zend_hash_index_update_ptr(stmt->bound_param_map, plc->bindno, name);
+diff --git a/ext/pdo/pdo_stmt.c b/ext/pdo/pdo_stmt.c
+index 87b47d6602..880b4c3948 100644
+--- a/ext/pdo/pdo_stmt.c
++++ b/ext/pdo/pdo_stmt.c
+@@ -39,6 +39,42 @@
+ 		RETURN_THROWS(); \
+ 	} \
+ 
++static const char pdo_repeated_named_param_msg[] = "PDO refuses to handle repeating the same :named parameter for multiple positions with this driver, as it might be unsafe to do so.  Consider using a separate name for each parameter instead";
++
++/* statements with at least this many parameters map names to positions with bound_param_names */
++#define PDO_BOUND_PARAM_NAMES_MIN 16
++
++/* Same as the bound_param_map scan in rewrite_name_to_position(): finds the first position of the name. */
++static zend_never_inline bool rewrite_name_to_position_by_table(pdo_stmt_t *stmt, struct pdo_bound_param_data *param)
++{
++	zval *position;
++
++	if (!stmt->bound_param_names) {
++		zend_string *name;
++		zval zpos;
++
++		ALLOC_HASHTABLE(stmt->bound_param_names);
++		zend_hash_init(stmt->bound_param_names, zend_hash_num_elements(stmt->bound_param_map), NULL, NULL, 0);
++		ZVAL_LONG(&zpos, 0);
++		ZEND_HASH_FOREACH_PTR(stmt->bound_param_map, name) {
++			zend_hash_add(stmt->bound_param_names, name, &zpos);
++			Z_LVAL(zpos)++;
++		} ZEND_HASH_FOREACH_END();
++	}
++
++	position = zend_hash_find(stmt->bound_param_names, param->name);
++	if (!position) {
++		pdo_raise_impl_error(stmt->dbh, stmt, "HY093", "parameter was not defined");
++		return false;
++	}
++	if (param->paramno >= 0) {
++		pdo_raise_impl_error(stmt->dbh, stmt, "IM001", pdo_repeated_named_param_msg);
++		return false;
++	}
++	param->paramno = (int) Z_LVAL_P(position);
++	return true;
++}
++
+ static inline bool rewrite_name_to_position(pdo_stmt_t *stmt, struct pdo_bound_param_data *param) /* {{{ */
+ {
+ 	if (stmt->bound_param_map) {
+@@ -66,6 +102,10 @@ static inline bool rewrite_name_to_position(pdo_stmt_t *stmt, struct pdo_bound_p
+ 			return false;
+ 		}
+ 
++		if (UNEXPECTED(zend_hash_num_elements(stmt->bound_param_map) >= PDO_BOUND_PARAM_NAMES_MIN)) {
++			return rewrite_name_to_position_by_table(stmt, param);
++		}
++
+ 		ZEND_HASH_FOREACH_PTR(stmt->bound_param_map, name) {
+ 			if (!zend_string_equals(name, param->name)) {
+ 				position++;
+@@ -73,7 +113,7 @@ static inline bool rewrite_name_to_position(pdo_stmt_t *stmt, struct pdo_bound_p
+ 			}
+ 			if (param->paramno >= 0) {
+ 				/* TODO Error? */
+-				pdo_raise_impl_error(stmt->dbh, stmt, "IM001", "PDO refuses to handle repeating the same :named parameter for multiple positions with this driver, as it might be unsafe to do so.  Consider using a separate name for each parameter instead");
++				pdo_raise_impl_error(stmt->dbh, stmt, "IM001", pdo_repeated_named_param_msg);
+ 				return false;
+ 			}
+ 			param->paramno = position;
+@@ -2101,6 +2141,11 @@ PDO_API void php_pdo_free_statement(pdo_stmt_t *stmt)
+ 		FREE_HASHTABLE(stmt->bound_param_map);
+ 		stmt->bound_param_map = NULL;
+ 	}
++	if (stmt->bound_param_names) {
++		zend_hash_destroy(stmt->bound_param_names);
++		FREE_HASHTABLE(stmt->bound_param_names);
++		stmt->bound_param_names = NULL;
++	}
+ 	if (stmt->bound_columns) {
+ 		zend_hash_destroy(stmt->bound_columns);
+ 		FREE_HASHTABLE(stmt->bound_columns);
+diff --git a/ext/pdo/php_pdo_driver.h b/ext/pdo/php_pdo_driver.h
+index 770b2bc474..6ebce13089 100644
+--- a/ext/pdo/php_pdo_driver.h
++++ b/ext/pdo/php_pdo_driver.h
+@@ -582,6 +582,9 @@ struct _pdo_stmt_t {
+ 	HashTable *bound_params;
+ 	/* When rewriting from named to positional, this maps positions to names */
+ 	HashTable *bound_param_map;
++	/* When rewriting from named to positional, this maps names to their first
++	 * position; built from bound_param_map on the first lookup by name */
++	HashTable *bound_param_names;
+ 	/* keep track of PHP variables bound to named (or positional) columns
+ 	 * in the result set */
+ 	HashTable *bound_columns;
+diff --git a/ext/pdo_mysql/tests/pdo_mysql_prepare_native_many_named_placeholders.phpt b/ext/pdo_mysql/tests/pdo_mysql_prepare_native_many_named_placeholders.phpt
+new file mode 100644
+index 0000000000..a1f814aeec
+--- /dev/null
++++ b/ext/pdo_mysql/tests/pdo_mysql_prepare_native_many_named_placeholders.phpt
+@@ -0,0 +1,47 @@
++--TEST--
++MySQL PDO->prepare(), native PS, many named placeholders
++--EXTENSIONS--
++pdo_mysql
++--SKIPIF--
++<?php
++require_once __DIR__ . '/inc/mysql_pdo_test.inc';
++MySQLPDOTest::skip();
++?>
++--FILE--
++<?php
++require_once __DIR__ . '/inc/mysql_pdo_test.inc';
++$db = MySQLPDOTest::factory();
++$db->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
++$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
++
++$names = [];
++for ($i = 0; $i < 20; $i++) {
++    $names[] = ":p$i";
++}
++$stmt = $db->prepare('SELECT ' . implode(', ', $names));
++
++$params = [];
++foreach (array_reverse($names) as $name) {
++    $params[$name] = 'v' . substr($name, 2);
++}
++$stmt->execute($params);
++echo implode(' ', $stmt->fetch(PDO::FETCH_NUM)), "\n";
++
++for ($i = 1; $i <= 20; $i++) {
++    $stmt->bindValue($i, "n$i");
++}
++$stmt->execute();
++echo implode(' ', $stmt->fetch(PDO::FETCH_NUM)), "\n";
++
++unset($params[':p19']);
++$params[':missing'] = 'x';
++try {
++    $stmt->execute($params);
++} catch (PDOException $e) {
++    echo $e::class, ': ', $e->getMessage(), "\n";
++}
++?>
++--EXPECT--
++v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 v15 v16 v17 v18 v19
++n1 n2 n3 n4 n5 n6 n7 n8 n9 n10 n11 n12 n13 n14 n15 n16 n17 n18 n19 n20
++PDOException: SQLSTATE[HY093]: Invalid parameter number: parameter was not defined
+-- 
+2.53.0
+
