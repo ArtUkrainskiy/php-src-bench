@@ -128,7 +128,7 @@ The master of this series takes fewer cycles on long ASCII than the older master
 - GCC 15.2 and clang 21.1, builds by `bench build --profile docker`: the flags of the official Docker image (`-fstack-protector-strong -fpic -fpie -O2 -g -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64`, link `-Wl,-O1 -pie`), `--enable-werror`, `--disable-all` with the CLI and `--enable-intl`, ICU 78.2. ext/intl is C++: the image passes the same flags in `CPPFLAGS`, and so do these builds, with `CXX` matching `CC`. Without that, master builds C++ without `-O2` ([GH-25688](https://github.com/php/php-src/issues/25688)).
 - The number is user-space CPU cycles of the PHP process per call (`perf stat`, minus an empty loop), of the calls in [`grapheme.php`](grapheme.php).
 - `bench compare`: 15 alternating passes per call and compiler. Each pass runs master and the change back to back. A cell is the median of those per-pass changes. A `~` marks a change no larger than the larger of the two GCC master-against-master medians of its row, at the start and the end of the series.
-- The series names the commit before the last one. The last commit changes only the expected output of one test and the commit message. Its build has the same code of ext/intl and the same function addresses ([`data/builds.txt`](data/builds.txt)).
+- The series names an earlier commit of the branch. The head changes only the test `grapheme_ascii_large_string.phpt` and the commit message. Its build has the same code of ext/intl and the same function addresses ([`data/builds.txt`](data/builds.txt)).
 
 ## Appendix: earlier versions
 

@@ -1,4 +1,4 @@
-From 0d7260a131fd87a20810025474905d8e39b41391 Mon Sep 17 00:00:00 2001
+From dc7a542987cce674d0837ec5b23262e895641f75 Mon Sep 17 00:00:00 2001
 From: Artem Ukrainskiy <art.ukrainskiy@gmail.com>
 Date: Wed, 25 Nov 2026 16:32:09 +0000
 Subject: [PATCH] ext/intl: Check 8 bytes at a time in grapheme_ascii_check()
@@ -29,10 +29,10 @@ size_t.
 ---
  UPGRADING                                     |  5 +++
  ext/intl/grapheme/grapheme_string.cpp         |  2 +-
- ext/intl/grapheme/grapheme_util.cpp           | 29 +++++++++++++--
- .../tests/grapheme_ascii_check_positions.phpt | 37 +++++++++++++++++++
- .../tests/grapheme_ascii_large_string.phpt    | 30 +++++++++++++++
- 5 files changed, 98 insertions(+), 5 deletions(-)
+ ext/intl/grapheme/grapheme_util.cpp           | 29 ++++++++++++--
+ .../tests/grapheme_ascii_check_positions.phpt | 37 +++++++++++++++++
+ .../tests/grapheme_ascii_large_string.phpt    | 40 +++++++++++++++++++
+ 5 files changed, 108 insertions(+), 5 deletions(-)
  create mode 100644 ext/intl/tests/grapheme_ascii_check_positions.phpt
  create mode 100644 ext/intl/tests/grapheme_ascii_large_string.phpt
 
@@ -155,10 +155,10 @@ index 0000000000..d788c21219
 +"a" 1; "ab" 2; "abc" 3; "abcd" 4; "abcde" 5; "abcdef" 6; "abcdefg" 7; "abcdefg\r\n" 9; "abcdefg\r\ni" 10; "abcdefg\r\nij" 11; "abcdefg\r\nij" 11
 diff --git a/ext/intl/tests/grapheme_ascii_large_string.phpt b/ext/intl/tests/grapheme_ascii_large_string.phpt
 new file mode 100644
-index 0000000000..54ff31e55a
+index 0000000000..7192ad81eb
 --- /dev/null
 +++ b/ext/intl/tests/grapheme_ascii_large_string.phpt
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,40 @@
 +--TEST--
 +grapheme functions on an ASCII string longer than 4 GiB
 +--EXTENSIONS--
@@ -167,7 +167,17 @@ index 0000000000..54ff31e55a
 +<?php
 +if (!getenv('RUN_RESOURCE_HEAVY_TESTS')) die('skip resource-heavy test');
 +if (PHP_INT_SIZE != 8) die('skip 64-bit only');
++if (getenv('SKIP_SLOW_TESTS')) die('skip slow tests excluded by request');
++if (PHP_OS === 'FreeBSD') die('skip Worker does not handle OOM gracefully');
++if (getenv('SKIP_MSAN')) die('skip Crashes CI with MSAN');
++// grapheme_stripos() copies the haystack, so the peak memory usage exceeds 8 GiB.
++$memInfo = @file_get_contents('/proc/meminfo');
++if ($memInfo && preg_match('/MemAvailable:\s+(\d+) kB/', $memInfo, $m) && $m[1] < 9 * 1024 * 1024) {
++    die('skip Insufficient available memory (less than 9 GiB)');
++}
 +?>
++--CONFLICTS--
++all
 +--INI--
 +memory_limit=-1
 +--FILE--
