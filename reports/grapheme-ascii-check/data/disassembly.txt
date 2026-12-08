@@ -1,4 +1,169 @@
-== k10-base-gcc15: grapheme_ascii_check, 60 bytes
+== k10v5-base-gcc15: grapheme_ascii_check, 60 bytes, 18 instructions
+  346130:	endbr64
+  346134:	lea    (%rdi,%rsi,1),%rcx
+  346138:	nopl   0x0(%rax,%rax,1)
+  346140:	cmp    %rcx,%rdi
+  346143:	je     346168 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x38>
+  346145:	movzbl (%rdi),%edx
+  346148:	test   %dl,%dl
+  34614a:	js     34615a <grapheme_ascii_check(unsigned char const*, unsigned long)+0x2a>
+  34614c:	add    $0x1,%rdi
+  346150:	cmpb   $0xa,(%rdi)
+  346153:	jne    346140 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x10>
+  346155:	cmp    $0xd,%dl
+  346158:	jne    346140 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x10>
+  34615a:	mov    $0xffffffffffffffff,%rax
+  346161:	ret
+  346162:	nopw   0x0(%rax,%rax,1)
+  346168:	movslq %esi,%rax
+  34616b:	ret
+== k10v5-gcc15: grapheme_ascii_check, 261 bytes, 63 instructions
+  346140:	endbr64
+  346144:	push   %rbx
+  346145:	mov    %rdi,%rax
+  346148:	mov    %rsi,%rbx
+  34614b:	add    %rsi,%rdi
+  34614e:	cmp    $0x8,%rsi
+  346152:	jle    346240 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x100>
+  346158:	movabs $0xa0a0a0a0a0a0a0a,%r11
+  346162:	movabs $0xd0d0d0d0d0d0d0d,%r10
+  34616c:	movabs $0xfefefefefefefeff,%r9
+  346176:	movabs $0x8080808080808080,%r8
+  346180:	jmp    3461d0 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x90>
+  346182:	nopl   0x0(%rax)
+  346189:	data16 cs nopw 0x0(%rax,%rax,1)
+  346194:	data16 cs nopw 0x0(%rax,%rax,1)
+  34619f:	data16 cs nopw 0x0(%rax,%rax,1)
+  3461aa:	data16 cs nopw 0x0(%rax,%rax,1)
+  3461b5:	data16 cs nopw 0x0(%rax,%rax,1)
+  3461c0:	add    $0x8,%rax
+  3461c4:	mov    %rdi,%rdx
+  3461c7:	sub    %rax,%rdx
+  3461ca:	cmp    $0x8,%rdx
+  3461ce:	jle    346218 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd8>
+  3461d0:	mov    (%rax),%rsi
+  3461d3:	mov    0x1(%rax),%rdx
+  3461d7:	mov    %rsi,%rcx
+  3461da:	xor    %r11,%rdx
+  3461dd:	xor    %r10,%rcx
+  3461e0:	or     %rcx,%rdx
+  3461e3:	mov    %rdx,%rcx
+  3461e6:	add    %r9,%rdx
+  3461e9:	not    %rcx
+  3461ec:	and    %rcx,%rdx
+  3461ef:	or     %rsi,%rdx
+  3461f2:	test   %r8,%rdx
+  3461f5:	je     3461c0 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x80>
+  3461f7:	mov    $0xffffffffffffffff,%rbx
+  3461fe:	mov    %rbx,%rax
+  346201:	pop    %rbx
+  346202:	ret
+  346203:	nopl   0x0(%rax,%rax,1)
+  346208:	cmpb   $0xa,0x1(%rax)
+  34620c:	je     3461f7 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xb7>
+  34620e:	add    $0x1,%rax
+  346212:	mov    %rdi,%rdx
+  346215:	sub    %rax,%rdx
+  346218:	cmp    $0x1,%rdx
+  34621c:	jle    346230 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xf0>
+  34621e:	movzbl (%rax),%edx
+  346221:	test   %dl,%dl
+  346223:	js     3461f7 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xb7>
+  346225:	cmp    $0xd,%dl
+  346228:	jne    34620e <grapheme_ascii_check(unsigned char const*, unsigned long)+0xce>
+  34622a:	jmp    346208 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xc8>
+  34622c:	nopl   0x0(%rax)
+  346230:	cmp    %rdi,%rax
+  346233:	jae    3461fe <grapheme_ascii_check(unsigned char const*, unsigned long)+0xbe>
+  346235:	cmpb   $0x0,(%rax)
+  346238:	jns    3461fe <grapheme_ascii_check(unsigned char const*, unsigned long)+0xbe>
+  34623a:	jmp    3461f7 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xb7>
+  34623c:	nopl   0x0(%rax)
+  346240:	mov    %rsi,%rdx
+  346243:	jmp    346218 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd8>
+== k10v5-base-clang21: grapheme_ascii_check, 56 bytes, 17 instructions
+  31fd70:	xor    %edx,%edx
+  31fd72:	mov    $0xffffffffffffffff,%rax
+  31fd79:	nopl   0x0(%rax)
+  31fd80:	cmp    %rdx,%rsi
+  31fd83:	je     31fda4 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x34>
+  31fd85:	mov    %rdx,%rcx
+  31fd88:	movzbl (%rdi,%rdx,1),%r8d
+  31fd8d:	test   %r8b,%r8b
+  31fd90:	js     31fda3 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x33>
+  31fd92:	lea    0x1(%rcx),%rdx
+  31fd96:	cmp    $0xd,%r8b
+  31fd9a:	jne    31fd80 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x10>
+  31fd9c:	cmpb   $0xa,0x1(%rdi,%rcx,1)
+  31fda1:	jne    31fd80 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x10>
+  31fda3:	ret
+  31fda4:	movslq %esi,%rax
+  31fda7:	ret
+== k10v5-clang21: grapheme_ascii_check, 223 bytes, 63 instructions
+  31fd60:	push   %r15
+  31fd62:	push   %r14
+  31fd64:	push   %rbx
+  31fd65:	mov    %rdi,%rcx
+  31fd68:	cmp    $0x9,%rsi
+  31fd6c:	jl     31fde7 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x87>
+  31fd6e:	movabs $0x8080808080808080,%rdx
+  31fd78:	movabs $0xd0d0d0d0d0d0d0d,%r8
+  31fd82:	movabs $0xa0a0a0a0a0a0a0a,%r9
+  31fd8c:	movabs $0x101010101010100,%r10
+  31fd96:	mov    %rsi,%r11
+  31fd99:	mov    %rdi,%rcx
+  31fd9c:	mov    $0xffffffffffffffff,%rax
+  31fda3:	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+  31fdb0:	mov    (%rcx),%rbx
+  31fdb3:	test   %rdx,%rbx
+  31fdb6:	jne    31fe30 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd0>
+  31fdb8:	mov    0x1(%rcx),%r14
+  31fdbc:	xor    %r8,%rbx
+  31fdbf:	mov    %r14,%r15
+  31fdc2:	xor    %r9,%r15
+  31fdc5:	or     %rbx,%r15
+  31fdc8:	mov    %r10,%rbx
+  31fdcb:	sub    %r15,%rbx
+  31fdce:	or     %r14,%rbx
+  31fdd1:	not    %rbx
+  31fdd4:	test   %rbx,%rdx
+  31fdd7:	jne    31fe30 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd0>
+  31fdd9:	add    $0x8,%rcx
+  31fddd:	add    $0xfffffffffffffff8,%r11
+  31fde1:	cmp    $0x8,%r11
+  31fde5:	jg     31fdb0 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x50>
+  31fde7:	add    %rsi,%rdi
+  31fdea:	mov    %rdi,%rdx
+  31fded:	sub    %rcx,%rdx
+  31fdf0:	cmp    $0x2,%rdx
+  31fdf4:	jl     31fe23 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xc3>
+  31fdf6:	mov    $0xffffffffffffffff,%rax
+  31fdfd:	jmp    31fe0c <grapheme_ascii_check(unsigned char const*, unsigned long)+0xac>
+  31fdff:	nop
+  31fe00:	inc    %rcx
+  31fe03:	dec    %rdx
+  31fe06:	cmp    $0x1,%rdx
+  31fe0a:	jle    31fe23 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xc3>
+  31fe0c:	movzbl (%rcx),%r8d
+  31fe10:	test   %r8b,%r8b
+  31fe13:	js     31fe30 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd0>
+  31fe15:	cmp    $0xd,%r8b
+  31fe19:	jne    31fe00 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xa0>
+  31fe1b:	cmpb   $0xa,0x1(%rcx)
+  31fe1f:	jne    31fe00 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xa0>
+  31fe21:	jmp    31fe30 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd0>
+  31fe23:	cmp    %rdi,%rcx
+  31fe26:	jae    31fe2d <grapheme_ascii_check(unsigned char const*, unsigned long)+0xcd>
+  31fe28:	cmpb   $0x0,(%rcx)
+  31fe2b:	js     31fe36 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd6>
+  31fe2d:	mov    %rsi,%rax
+  31fe30:	pop    %rbx
+  31fe31:	pop    %r14
+  31fe33:	pop    %r15
+  31fe35:	ret
+  31fe36:	mov    $0xffffffffffffffff,%rax
+  31fe3d:	jmp    31fe30 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd0>
+== k10-base-gcc15 (the older master of earlier-final-series.json): grapheme_ascii_check, 60 bytes
   344c20:	endbr64
   344c24:	lea    (%rdi,%rsi,1),%rcx
   344c28:	nopl   0x0(%rax,%rax,1)
@@ -18,68 +183,7 @@
   344c58:	movslq %esi,%rax
   344c5b:	ret
 
-== k10-gcc15: grapheme_ascii_check, 213 bytes
-  344cf0:	endbr64
-  344cf4:	push   %rbx
-  344cf5:	mov    %rdi,%rax
-  344cf8:	mov    %rsi,%rbx
-  344cfb:	add    %rsi,%rdi
-  344cfe:	cmp    $0x8,%rsi
-  344d02:	jle    344dc0 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd0>
-  344d08:	movabs $0xa0a0a0a0a0a0a0a,%r11
-  344d12:	movabs $0xd0d0d0d0d0d0d0d,%r10
-  344d1c:	movabs $0xfefefefefefefeff,%r9
-  344d26:	movabs $0x8080808080808080,%r8
-  344d30:	jmp    344d50 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x60>
-  344d32:	nopl   (%rax)
-  344d35:	data16 cs nopw 0x0(%rax,%rax,1)
-  344d40:	add    $0x8,%rax
-  344d44:	mov    %rdi,%rdx
-  344d47:	sub    %rax,%rdx
-  344d4a:	cmp    $0x8,%rdx
-  344d4e:	jle    344d98 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xa8>
-  344d50:	mov    (%rax),%rsi
-  344d53:	mov    0x1(%rax),%rdx
-  344d57:	mov    %rsi,%rcx
-  344d5a:	xor    %r11,%rdx
-  344d5d:	xor    %r10,%rcx
-  344d60:	or     %rcx,%rdx
-  344d63:	mov    %rdx,%rcx
-  344d66:	add    %r9,%rdx
-  344d69:	not    %rcx
-  344d6c:	and    %rcx,%rdx
-  344d6f:	or     %rsi,%rdx
-  344d72:	test   %r8,%rdx
-  344d75:	je     344d40 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x50>
-  344d77:	mov    $0xffffffffffffffff,%rbx
-  344d7e:	mov    %rbx,%rax
-  344d81:	pop    %rbx
-  344d82:	ret
-  344d83:	nopl   0x0(%rax,%rax,1)
-  344d88:	cmpb   $0xa,0x1(%rax)
-  344d8c:	je     344d77 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x87>
-  344d8e:	add    $0x1,%rax
-  344d92:	mov    %rdi,%rdx
-  344d95:	sub    %rax,%rdx
-  344d98:	cmp    $0x1,%rdx
-  344d9c:	jle    344db0 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xc0>
-  344d9e:	movzbl (%rax),%edx
-  344da1:	test   %dl,%dl
-  344da3:	js     344d77 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x87>
-  344da5:	cmp    $0xd,%dl
-  344da8:	jne    344d8e <grapheme_ascii_check(unsigned char const*, unsigned long)+0x9e>
-  344daa:	jmp    344d88 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x98>
-  344dac:	nopl   0x0(%rax)
-  344db0:	cmp    %rdi,%rax
-  344db3:	jae    344d7e <grapheme_ascii_check(unsigned char const*, unsigned long)+0x8e>
-  344db5:	cmpb   $0x0,(%rax)
-  344db8:	jns    344d7e <grapheme_ascii_check(unsigned char const*, unsigned long)+0x8e>
-  344dba:	jmp    344d77 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x87>
-  344dbc:	nopl   0x0(%rax)
-  344dc0:	mov    %rsi,%rdx
-  344dc3:	jmp    344d98 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xa8>
-
-== k10-base-clang21: grapheme_ascii_check, 56 bytes
+== k10-base-clang21 (the older master of earlier-final-series.json): grapheme_ascii_check, 56 bytes
   31ec20:	xor    %edx,%edx
   31ec22:	mov    $0xffffffffffffffff,%rax
   31ec29:	nopl   0x0(%rax)
@@ -97,69 +201,4 @@
   31ec53:	ret
   31ec54:	movslq %esi,%rax
   31ec57:	ret
-
-== k10-clang21: grapheme_ascii_check, 223 bytes
-  31ec00:	push   %r15
-  31ec02:	push   %r14
-  31ec04:	push   %rbx
-  31ec05:	mov    %rdi,%rcx
-  31ec08:	cmp    $0x9,%rsi
-  31ec0c:	jl     31ec87 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x87>
-  31ec0e:	movabs $0x8080808080808080,%rdx
-  31ec18:	movabs $0xd0d0d0d0d0d0d0d,%r8
-  31ec22:	movabs $0xa0a0a0a0a0a0a0a,%r9
-  31ec2c:	movabs $0x101010101010100,%r10
-  31ec36:	mov    %rsi,%r11
-  31ec39:	mov    %rdi,%rcx
-  31ec3c:	mov    $0xffffffffffffffff,%rax
-  31ec43:	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
-  31ec50:	mov    (%rcx),%rbx
-  31ec53:	test   %rdx,%rbx
-  31ec56:	jne    31ecd0 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd0>
-  31ec58:	mov    0x1(%rcx),%r14
-  31ec5c:	xor    %r8,%rbx
-  31ec5f:	mov    %r14,%r15
-  31ec62:	xor    %r9,%r15
-  31ec65:	or     %rbx,%r15
-  31ec68:	mov    %r10,%rbx
-  31ec6b:	sub    %r15,%rbx
-  31ec6e:	or     %r14,%rbx
-  31ec71:	not    %rbx
-  31ec74:	test   %rbx,%rdx
-  31ec77:	jne    31ecd0 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd0>
-  31ec79:	add    $0x8,%rcx
-  31ec7d:	add    $0xfffffffffffffff8,%r11
-  31ec81:	cmp    $0x8,%r11
-  31ec85:	jg     31ec50 <grapheme_ascii_check(unsigned char const*, unsigned long)+0x50>
-  31ec87:	add    %rsi,%rdi
-  31ec8a:	mov    %rdi,%rdx
-  31ec8d:	sub    %rcx,%rdx
-  31ec90:	cmp    $0x2,%rdx
-  31ec94:	jl     31ecc3 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xc3>
-  31ec96:	mov    $0xffffffffffffffff,%rax
-  31ec9d:	jmp    31ecac <grapheme_ascii_check(unsigned char const*, unsigned long)+0xac>
-  31ec9f:	nop
-  31eca0:	inc    %rcx
-  31eca3:	dec    %rdx
-  31eca6:	cmp    $0x1,%rdx
-  31ecaa:	jle    31ecc3 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xc3>
-  31ecac:	movzbl (%rcx),%r8d
-  31ecb0:	test   %r8b,%r8b
-  31ecb3:	js     31ecd0 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd0>
-  31ecb5:	cmp    $0xd,%r8b
-  31ecb9:	jne    31eca0 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xa0>
-  31ecbb:	cmpb   $0xa,0x1(%rcx)
-  31ecbf:	jne    31eca0 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xa0>
-  31ecc1:	jmp    31ecd0 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd0>
-  31ecc3:	cmp    %rdi,%rcx
-  31ecc6:	jae    31eccd <grapheme_ascii_check(unsigned char const*, unsigned long)+0xcd>
-  31ecc8:	cmpb   $0x0,(%rcx)
-  31eccb:	js     31ecd6 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd6>
-  31eccd:	mov    %rsi,%rax
-  31ecd0:	pop    %rbx
-  31ecd1:	pop    %r14
-  31ecd3:	pop    %r15
-  31ecd5:	ret
-  31ecd6:	mov    $0xffffffffffffffff,%rax
-  31ecdd:	jmp    31ecd0 <grapheme_ascii_check(unsigned char const*, unsigned long)+0xd0>
 

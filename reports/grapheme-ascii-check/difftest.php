@@ -58,10 +58,13 @@ foreach ($inputs as $i => $s) {
         . t(fn() => grapheme_substr($s, 0));
     $out['strpos'][] = t(fn() => grapheme_strpos($s . 'zz', 'zz')) . t(fn() => grapheme_strpos($s, "\r\n"))
         . t(fn() => grapheme_strpos($s, 'a', 1)) . t(fn() => grapheme_strpos("x\r\nab" . $s, $s === '' ? 'a' : $s));
-    $out['stripos'][] = t(fn() => grapheme_stripos($s . 'ZZ', 'zz')) . t(fn() => grapheme_stripos($s, 'A'));
+    $out['stripos'][] = t(fn() => grapheme_stripos($s . 'ZZ', 'zz')) . t(fn() => grapheme_stripos($s, 'A'))
+        . t(fn() => grapheme_stripos($s . 'ZZ', 'z', -2)) . t(fn() => grapheme_stripos($s, 'a', -1));
     $out['strrpos'][] = t(fn() => grapheme_strrpos($s . 'a', 'a')) . t(fn() => grapheme_strrpos($s, "\n"));
     $out['strripos'][] = t(fn() => grapheme_strripos($s . 'a', 'A')) . t(fn() => grapheme_strripos($s, "\r"));
     $out['strstr'][] = t(fn() => grapheme_strstr($s . 'xy', 'x')) . t(fn() => grapheme_stristr($s . 'XY', 'x', true));
+    $out['str_pad'][] = t(fn() => grapheme_str_pad($s, strlen($s) + 3, '-', STR_PAD_BOTH))
+        . t(fn() => grapheme_str_pad($s, 4, "\xc3\xa9")) . t(fn() => grapheme_str_pad($s, 9, "\r\n", STR_PAD_LEFT));
     if ($i % 7 === 0 || strlen($s) > 6) {
         $e = '';
         $len = strlen($s);

@@ -1,40 +1,46 @@
-From 191db13571b5524a970dc431d7b3c9ef0b68e87e Mon Sep 17 00:00:00 2001
+From 0d7260a131fd87a20810025474905d8e39b41391 Mon Sep 17 00:00:00 2001
 From: Artem Ukrainskiy <art.ukrainskiy@gmail.com>
 Date: Wed, 25 Nov 2026 16:32:09 +0000
 Subject: [PATCH] ext/intl: Check 8 bytes at a time in grapheme_ascii_check()
 
-grapheme_strlen(), grapheme_substr(), grapheme_strpos() and five other
+grapheme_strlen(), grapheme_substr(), grapheme_strpos() and six other
 grapheme functions call grapheme_ascii_check() to take their ASCII path.
 It read the string one byte at a time. It now reads 8 bytes at a time.
 A byte above 0x7f sets a bit of 0x80 in the word. A CR LF pair is a zero
 byte in (word ^ 0x0d..) | (word one byte later ^ 0x0a..).
 
-On ASCII strings of 9 bytes and more every measured function takes
-fewer cycles, and the gain grows with the length. grapheme_strlen()
-takes 24-27% fewer on 16 bytes, 61-63% fewer on 64 bytes, 75% fewer on
-256 bytes and 80% fewer on 4 KB, and 27-33% fewer on 1-24 byte strings
-in a random order. Across the measured functions, repeating one string
-of 1-8 bytes costs -11 to +9 cycles per call (-11% to +15%).
+On ASCII strings of 9 bytes and more every measured call is faster or
+within 0.4% of master, and the gain grows with the length.
+grapheme_strlen() takes 12-13% fewer cycles on 16 bytes, 56-57% fewer on
+64 bytes, 69-70% fewer on 256 bytes and 73-76% fewer on 4 KB, and 22-31%
+fewer on 1-24 byte strings in a random order. Across the measured
+functions, repeating one string of 1-8 bytes costs -4 to +7 cycles per
+call (-7% to +10%).
 
-The check kept the length in an int. It now returns it as zend_long.
+The check kept the length in an int. It now returns len itself. On ASCII
+strings of 2-4 GiB that int was negative, so grapheme_strlen(),
 grapheme_strpos(), grapheme_stripos(), grapheme_strrpos(),
-grapheme_strripos() and grapheme_substr() use int32_t offsets on their
-ASCII path, so they skip it for strings longer than INT32_MAX bytes, as
-they did on master for 2-4 GiB. grapheme_strlen() and grapheme_strstr()
-now take the ASCII path on such strings and return the right result.
+grapheme_strripos(), grapheme_strstr() and grapheme_str_pad() took their
+non-ASCII path, which rejects strings that long. They now take the ASCII
+path and return the right result. grapheme_stripos() computed the start
+of a negative offset in int32_t, which could start the search before the
+string on ASCII strings over 4 GiB and crash. It now computes it in
+size_t.
 ---
  UPGRADING                                     |  5 +++
- ext/intl/grapheme/grapheme_string.cpp         | 10 ++---
+ ext/intl/grapheme/grapheme_string.cpp         |  2 +-
  ext/intl/grapheme/grapheme_util.cpp           | 29 +++++++++++++--
  .../tests/grapheme_ascii_check_positions.phpt | 37 +++++++++++++++++++
- 4 files changed, 72 insertions(+), 9 deletions(-)
+ .../tests/grapheme_ascii_large_string.phpt    | 30 +++++++++++++++
+ 5 files changed, 98 insertions(+), 5 deletions(-)
  create mode 100644 ext/intl/tests/grapheme_ascii_check_positions.phpt
+ create mode 100644 ext/intl/tests/grapheme_ascii_large_string.phpt
 
 diff --git a/UPGRADING b/UPGRADING
-index 607f9427ed..9e5d0ee2ef 100644
+index d33c56b299..19a416627f 100644
 --- a/UPGRADING
 +++ b/UPGRADING
-@@ -224,6 +224,11 @@ PHP 8.7 UPGRADE NOTES
+@@ -273,6 +273,11 @@ PHP 8.7 UPGRADE NOTES
    . Parsing HTML with Dom\HTMLDocument or innerHTML uses much less memory for
      small inputs.
  
@@ -47,59 +53,23 @@ index 607f9427ed..9e5d0ee2ef 100644
    . Improved performance of fetching rows with PDO::FETCH_OBJ.
  
 diff --git a/ext/intl/grapheme/grapheme_string.cpp b/ext/intl/grapheme/grapheme_string.cpp
-index 9c7fa09cb7..3d9053a144 100644
+index fd8b280ae8..d0143c2c35 100644
 --- a/ext/intl/grapheme/grapheme_string.cpp
 +++ b/ext/intl/grapheme/grapheme_string.cpp
-@@ -113,7 +113,7 @@ U_CFUNC PHP_FUNCTION(grapheme_strpos)
- 
- 	/* the offset is 'grapheme count offset' so it still might be invalid - we'll check it later */
- 
--	if (offset >= 0 && grapheme_ascii_check((unsigned char *)haystack, haystack_len) >= 0) {
-+	if (offset >= 0 && haystack_len <= INT32_MAX && grapheme_ascii_check((unsigned char *)haystack, haystack_len) >= 0) {
- 		/* quick check to see if the string might be there
- 		 * I realize that 'offset' is 'grapheme count offset' but will work in spite of that
- 		*/
-@@ -168,7 +168,7 @@ U_CFUNC PHP_FUNCTION(grapheme_stripos)
- 
- 	/* the offset is 'grapheme count offset' so it still might be invalid - we'll check it later */
- 
--	is_ascii = ( grapheme_ascii_check((unsigned char*)haystack, haystack_len) >= 0 );
-+	is_ascii = haystack_len <= INT32_MAX && grapheme_ascii_check((unsigned char*)haystack, haystack_len) >= 0;
+@@ -176,7 +176,7 @@ PHP_INTL_FUNCTION_WITH_ERROR_RESET(grapheme_stripos)
  
  	if ( is_ascii ) {
  		char *haystack_dup, *needle_dup;
-@@ -234,7 +234,7 @@ U_CFUNC PHP_FUNCTION(grapheme_strrpos)
- 
- 	/* the offset is 'grapheme count offset' so it still might be invalid - we'll check it later */
- 
--	is_ascii = grapheme_ascii_check((unsigned char *)haystack, haystack_len) >= 0;
-+	is_ascii = haystack_len <= INT32_MAX && grapheme_ascii_check((unsigned char *)haystack, haystack_len) >= 0;
- 
- 	if ( is_ascii ) {
- 
-@@ -293,7 +293,7 @@ U_CFUNC PHP_FUNCTION(grapheme_strripos)
- 
- 	/* the offset is 'grapheme count offset' so it still might be invalid - we'll check it later */
- 
--	is_ascii = grapheme_ascii_check((unsigned char *)haystack, haystack_len) >= 0;
-+	is_ascii = haystack_len <= INT32_MAX && grapheme_ascii_check((unsigned char *)haystack, haystack_len) >= 0;
- 
- 	if ( is_ascii ) {
- 		char *needle_dup, *haystack_dup;
-@@ -376,7 +376,7 @@ U_CFUNC PHP_FUNCTION(grapheme_substr)
- 
- 	/* the offset is 'grapheme count offset' so it still might be invalid - we'll check it later */
- 
--	if ( grapheme_ascii_check((unsigned char *)str, str_len) >= 0 ) {
-+	if ( str_len <= INT32_MAX && grapheme_ascii_check((unsigned char *)str, str_len) >= 0 ) {
- 		int32_t asub_str_len;
- 		char *sub_str;
- 		grapheme_substr_ascii(str, str_len, start, (int32_t)length, &sub_str, &asub_str_len);
+-		int32_t noffset = offset >= 0 ? offset : (int32_t)haystack_len + offset;
++		size_t noffset = offset >= 0 ? (size_t)offset : haystack_len - (size_t)-(zend_long)offset;
+ 		needle_dup = estrndup(needle, needle_len);
+ 		zend_str_tolower(needle_dup, needle_len);
+ 		haystack_dup = estrndup(haystack, haystack_len);
 diff --git a/ext/intl/grapheme/grapheme_util.cpp b/ext/intl/grapheme/grapheme_util.cpp
-index bf4be3f638..fb6190c889 100644
+index e99fa5ed08..0821450d04 100644
 --- a/ext/intl/grapheme/grapheme_util.cpp
 +++ b/ext/intl/grapheme/grapheme_util.cpp
-@@ -230,15 +230,36 @@ finish:
+@@ -260,15 +260,36 @@ finish:
  /* }}} */
  
  /* {{{ grapheme_ascii_check: ASCII check */
@@ -183,6 +153,42 @@ index 0000000000..d788c21219
 +"a" 1; "ab" 2; "abc" 3; "abc\r\n" 5; "abc\r\n" 5
 +"a" 1; "ab" 2; "abc" 3; "abcd" 4; "abcde" 5; "abcdef" 6; "abcdefg" 7; "abcdefgh" 8; "abcdefgh\r\n" 10; "abcdefgh\r\ni" 11; "abcdefgh\r\nij" 12; "abcdefgh\r\nij" 12
 +"a" 1; "ab" 2; "abc" 3; "abcd" 4; "abcde" 5; "abcdef" 6; "abcdefg" 7; "abcdefg\r\n" 9; "abcdefg\r\ni" 10; "abcdefg\r\nij" 11; "abcdefg\r\nij" 11
+diff --git a/ext/intl/tests/grapheme_ascii_large_string.phpt b/ext/intl/tests/grapheme_ascii_large_string.phpt
+new file mode 100644
+index 0000000000..54ff31e55a
+--- /dev/null
++++ b/ext/intl/tests/grapheme_ascii_large_string.phpt
+@@ -0,0 +1,30 @@
++--TEST--
++grapheme functions on an ASCII string longer than 4 GiB
++--EXTENSIONS--
++intl
++--SKIPIF--
++<?php
++if (!getenv('RUN_RESOURCE_HEAVY_TESTS')) die('skip resource-heavy test');
++if (PHP_INT_SIZE != 8) die('skip 64-bit only');
++?>
++--INI--
++memory_limit=-1
++--FILE--
++<?php
++$s = str_repeat('a', 2**32);
++$s .= 'xyz';
++
++var_dump(grapheme_strlen($s));
++var_dump(grapheme_strpos($s, 'xyz', 1));
++var_dump(grapheme_stripos($s, 'XYZ', -10));
++var_dump(grapheme_strrpos($s, 'a', 1));
++var_dump(grapheme_strripos($s, 'A', -10));
++var_dump(grapheme_strstr($s, 'xyz'));
++?>
++--EXPECT--
++int(4294967299)
++int(4294967296)
++int(4294967296)
++int(4294967295)
++int(4294967289)
++string(3) "xyz"
 -- 
 2.53.0
 
