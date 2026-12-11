@@ -56,15 +56,15 @@ mutate "'x' prints '+' from year 10001, not 10000" \
 mutate "'P' prints no colon" \
 	$'\tif (colon) {' $'\tif (!colon) {'
 mutate "'e' drops the seconds of an offset" \
-	'php_date_append_offset(&string, offset->offset, true, offset->offset % 60 != 0);' 'php_date_append_offset(&string, offset->offset, true, false);'
+	'php_date_append_offset(&string, off->offset, true, off->offset % 60 != 0);' 'php_date_append_offset(&string, off->offset, true, false);'
 mutate "a negative offset prints '+'" \
 	"smart_str_appendc(dest, offset < 0 ? '-' : '+');" "smart_str_appendc(dest, '+');"
 mutate "'r' pads the year to two digits" \
-	$'php_date_append_padded(&string, (zend_long) t->y, 4);\n\t\t\t\tsmart_str_appendc(&string, \' \');' $'php_date_append_padded(&string, (zend_long) t->y, 2);\n\t\t\t\tsmart_str_appendc(&string, \' \');'
+	$'php_date_append_int64(&string, (zend_long) t->y, 4);\n\t\t\t\tsmart_str_appendc(&string, \' \');' $'php_date_append_int64(&string, (zend_long) t->y, 2);\n\t\t\t\tsmart_str_appendc(&string, \' \');'
 mutate "'%r' of an interval prints nothing" \
-	"case 'r': if (t->invert) smart_str_appendc(&string, '-'); break;" "case 'r': break;"
+	"if (t->invert) {" "if (0) {"
 mutate "'u' pads to five digits" \
-	"php_date_append_padded(&string, (int) floor(t->us), 6);" "php_date_append_padded(&string, (int) floor(t->us), 5);"
+	"php_date_append_int64(&string, (int) floor(t->us), 6);" "php_date_append_int64(&string, (int) floor(t->us), 5);"
 mutate "'W' isn't padded" \
-	"php_date_append_padded(&string, (int) isoweek, 2);" "php_date_append_padded(&string, (int) isoweek, 1);"
+	"php_date_append_int64(&string, (int) isoweek, 2);" "php_date_append_int64(&string, (int) isoweek, 1);"
 exit 0

@@ -16,7 +16,7 @@ About 70 minutes on a 16-core machine, plus about 35 minutes for the optional st
    git -C php-src fetch https://github.com/ArtUkrainskiy/php-src.git +date-format-lazy-offset:date-format-lazy-offset
    ```
 
-   If the branch has moved, build the measured code from the patch instead: `git -C php-src checkout -q -b date-format-lazy-offset-report 5ddcc3591fb && git -C php-src -c user.name=repro -c user.email=repro@localhost am "$PWD/php-src-bench/reports/date-format-lazy-offset/date-format-lazy-offset.patch"`, and use `date-format-lazy-offset-report` for `date-format-lazy-offset` below.
+   If the branch has moved, build the code of this report from the patch instead: `git -C php-src checkout -q -b date-format-lazy-offset-report 5ddcc3591fb && git -C php-src -c user.name=repro -c user.email=repro@localhost am "$PWD/php-src-bench/reports/date-format-lazy-offset/date-format-lazy-offset.patch"`, and use `date-format-lazy-offset-report` for `date-format-lazy-offset` below.
 
 2. Builds (about 3 minutes each on 16 cores, `ok: …/sapi/cli/php` at the end). `bench build` takes the sources from `../php-src`. Start here on a rerun. These are full builds, not `--slim`: steps 4 and 6 run php-src tests in them. The default profile is `docker` with `--enable-werror`. If your compiler stops on a warning outside this change, add `--no-werror` and say so. `bench build --cc` names a build after the compiler's major version, so `G` and `C` pick up yours. With builds of two GCC or clang versions in `../php-builds`, set `G` and `C` by hand.
 

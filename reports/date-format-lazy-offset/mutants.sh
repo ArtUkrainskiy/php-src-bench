@@ -48,12 +48,12 @@ open(path, "w").write(text.replace(os.environ["FROM"], os.environ["TO"]))' "$fil
 
 echo "| mutation | difftest.sh | new test |"
 echo "|---|---|---|"
-mutate "'T' does not build the offset" \
-	$'case \'T\':\n\t\t\t\tdate_format_need_offset(&offset, t, localtime);' $'case \'T\':'
-mutate "'e' on an abbreviation does not build the offset" \
-	$'case TIMELIB_ZONETYPE_ABBR:\n\t\t\t\t\t\t\t\t  date_format_need_offset(&offset, t, localtime);' $'case TIMELIB_ZONETYPE_ABBR:'
+mutate "'T' prints GMT for a local time" \
+	'localtime ? date_format_get_offset(&offset, t)->abbr : "GMT"' '"GMT"'
+mutate "'O' prints +0000 for a local time" \
+	$'case \'O\':\n\t\t\t\tutc_offset = localtime ? date_format_get_offset(&offset, t)->offset : 0;' $'case \'O\':\n\t\t\t\tutc_offset = 0;'
 mutate "the offset is freed when it was not built" \
 	$'if (offset) {\n\t\ttimelib_time_offset_dtor(offset);' $'if (localtime) {\n\t\ttimelib_time_offset_dtor(offset);'
 mutate "the offset is built again at every time zone character" \
-	"if (localtime && !*offset) {" "if (localtime) {"
+	"if (!*cache) {" "if (1) {"
 exit 0

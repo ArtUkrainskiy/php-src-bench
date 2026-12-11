@@ -1,4 +1,4 @@
-From e81a60a2864eb0929e5f3d1de0c8550d2f43cbe4 Mon Sep 17 00:00:00 2001
+From 2dc20c96dc0f294344e5c1574a6ef16700379ff1 Mon Sep 17 00:00:00 2001
 From: Artem Ukrainskiy <art.ukrainskiy@gmail.com>
 Date: Wed, 25 Nov 2026 10:11:54 +0000
 Subject: [PATCH] ext/date: Look up the time zone offset in date_format() only
@@ -11,10 +11,10 @@ them, and e for a zone given as an offset or abbreviation. The offset
 is now built once, when the format first reaches one of these
 characters, and not at all for a format without them.
 ---
- UPGRADING                                     |  4 +
- ext/date/php_date.c                           | 96 ++++++++++++-------
- .../date_format_escaped_timezone_chars.phpt   | 43 +++++++++
- 3 files changed, 111 insertions(+), 32 deletions(-)
+ UPGRADING                                     |   4 +
+ ext/date/php_date.c                           | 131 +++++++++++-------
+ .../date_format_escaped_timezone_chars.phpt   |  43 ++++++
+ 3 files changed, 128 insertions(+), 50 deletions(-)
  create mode 100644 ext/date/tests/date_format_escaped_timezone_chars.phpt
 
 diff --git a/UPGRADING b/UPGRADING
@@ -33,10 +33,10 @@ index 607f9427ed..dbb697b23e 100644
    . Parsing HTML with Dom\HTMLDocument or innerHTML uses much less memory for
      small inputs.
 diff --git a/ext/date/php_date.c b/ext/date/php_date.c
-index 98c0240400..5857570d23 100644
+index 98c0240400..b887616df2 100644
 --- a/ext/date/php_date.c
 +++ b/ext/date/php_date.c
-@@ -670,6 +670,45 @@ static const char *php_date_short_day_name(timelib_sll y, timelib_sll m, timelib
+@@ -670,6 +670,46 @@ static const char *php_date_short_day_name(timelib_sll y, timelib_sll m, timelib
  }
  /* }}} */
  
@@ -71,18 +71,28 @@ index 98c0240400..5857570d23 100644
 +	return offset;
 +}
 +
-+/* Sets *offset to the time zone offset of t the first time a local time needs it. */
-+static zend_always_inline void date_format_need_offset(timelib_time_offset **offset, const timelib_time *t, bool localtime)
++/* Returns the time zone offset of t, built by the first call and kept in *cache. */
++static zend_always_inline const timelib_time_offset *date_format_get_offset(timelib_time_offset **cache, const timelib_time *t)
 +{
-+	if (localtime && !*offset) {
-+		*offset = date_format_offset(t);
++	if (!*cache) {
++		*cache = date_format_offset(t);
 +	}
++	return *cache;
 +}
 +
  /* {{{ date_format - (gm)date helper */
  static zend_string *date_format(const char *format, size_t format_len, const timelib_time *t, bool localtime)
  {
-@@ -686,31 +725,6 @@ static zend_string *date_format(const char *format, size_t format_len, const tim
+@@ -678,6 +718,8 @@ static zend_string *date_format(const char *format, size_t format_len, const tim
+ 	int                  length = 0;
+ 	char                 buffer[97];
+ 	timelib_time_offset *offset = NULL;
++	const timelib_time_offset *off;
++	int                  utc_offset;
+ 	timelib_sll          isoweek, isoyear;
+ 	bool                 rfc_colon;
+ 	int                  weekYearSet = 0;
+@@ -686,31 +728,6 @@ static zend_string *date_format(const char *format, size_t format_len, const tim
  		return ZSTR_EMPTY_ALLOC();
  	}
  
@@ -114,83 +124,115 @@ index 98c0240400..5857570d23 100644
  	for (i = 0; i < format_len; i++) {
  		rfc_colon = false;
  		switch (format[i]) {
-@@ -769,22 +783,31 @@ static zend_string *date_format(const char *format, size_t format_len, const tim
+@@ -769,22 +786,29 @@ static zend_string *date_format(const char *format, size_t format_len, const tim
  			case 'v': length = slprintf(buffer, sizeof(buffer), "%03d", (int) floor(t->us / 1000)); break;
  
  			/* timezone */
 -			case 'I': length = slprintf(buffer, sizeof(buffer), "%d", localtime ? offset->is_dst : 0); break;
 +			case 'I':
-+				date_format_need_offset(&offset, t, localtime);
-+				length = slprintf(buffer, sizeof(buffer), "%d", localtime ? offset->is_dst : 0);
++				length = slprintf(buffer, sizeof(buffer), "%d", localtime ? date_format_get_offset(&offset, t)->is_dst : 0);
 +				break;
  			case 'p':
-+				date_format_need_offset(&offset, t, localtime);
- 				if (!localtime || strcmp(offset->abbr, "UTC") == 0 || strcmp(offset->abbr, "Z") == 0 || strcmp(offset->abbr, "GMT+0000") == 0) {
+-				if (!localtime || strcmp(offset->abbr, "UTC") == 0 || strcmp(offset->abbr, "Z") == 0 || strcmp(offset->abbr, "GMT+0000") == 0) {
++				off = localtime ? date_format_get_offset(&offset, t) : NULL;
++				if (!off || strcmp(off->abbr, "UTC") == 0 || strcmp(off->abbr, "Z") == 0 || strcmp(off->abbr, "GMT+0000") == 0) {
  					length = slprintf(buffer, sizeof(buffer), "%s", "Z");
  					break;
  				}
  				ZEND_FALLTHROUGH;
  			case 'P': rfc_colon = true; ZEND_FALLTHROUGH;
 -			case 'O': length = slprintf(buffer, sizeof(buffer), "%c%02d%s%02d",
+-											localtime ? ((offset->offset < 0) ? '-' : '+') : '+',
+-											localtime ? abs(offset->offset / 3600) : 0,
 +			case 'O':
-+				date_format_need_offset(&offset, t, localtime);
++				utc_offset = localtime ? date_format_get_offset(&offset, t)->offset : 0;
 +				length = slprintf(buffer, sizeof(buffer), "%c%02d%s%02d",
- 											localtime ? ((offset->offset < 0) ? '-' : '+') : '+',
- 											localtime ? abs(offset->offset / 3600) : 0,
++											(utc_offset < 0) ? '-' : '+',
++											abs(utc_offset / 3600),
  											rfc_colon ? ":" : "",
- 											localtime ? abs((offset->offset % 3600) / 60) : 0
+-											localtime ? abs((offset->offset % 3600) / 60) : 0
++											abs((utc_offset % 3600) / 60)
  							  );
  					  break;
 -			case 'T': length = slprintf(buffer, sizeof(buffer), "%s", localtime ? offset->abbr : "GMT"); break;
 +			case 'T':
-+				date_format_need_offset(&offset, t, localtime);
-+				length = slprintf(buffer, sizeof(buffer), "%s", localtime ? offset->abbr : "GMT");
++				length = slprintf(buffer, sizeof(buffer), "%s", localtime ? date_format_get_offset(&offset, t)->abbr : "GMT");
 +				break;
  			case 'e': if (!localtime) {
  					      length = slprintf(buffer, sizeof(buffer), "%s", "UTC");
  					  } else {
-@@ -793,9 +816,11 @@ static zend_string *date_format(const char *format, size_t format_len, const tim
+@@ -793,21 +817,22 @@ static zend_string *date_format(const char *format, size_t format_len, const tim
  								  length = slprintf(buffer, sizeof(buffer), "%s", t->tz_info->name);
  								  break;
  							  case TIMELIB_ZONETYPE_ABBR:
-+								  date_format_need_offset(&offset, t, localtime);
- 								  length = slprintf(buffer, sizeof(buffer), "%s", offset->abbr);
+-								  length = slprintf(buffer, sizeof(buffer), "%s", offset->abbr);
++								  length = slprintf(buffer, sizeof(buffer), "%s", date_format_get_offset(&offset, t)->abbr);
  								  break;
  							  case TIMELIB_ZONETYPE_OFFSET: {
-+								  date_format_need_offset(&offset, t, localtime);
- 								  int seconds = offset->offset % 60;
+-								  int seconds = offset->offset % 60;
++								  utc_offset = date_format_get_offset(&offset, t)->offset;
++								  int seconds = utc_offset % 60;
  								  if (seconds == 0) {
  								      length = slprintf(buffer, sizeof(buffer), "%c%02d:%02d",
-@@ -816,10 +841,15 @@ static zend_string *date_format(const char *format, size_t format_len, const tim
+-								      				((offset->offset < 0) ? '-' : '+'),
+-								      				abs(offset->offset / 3600),
+-								      				abs((offset->offset % 3600) / 60)
++								      				((utc_offset < 0) ? '-' : '+'),
++								      				abs(utc_offset / 3600),
++								      				abs((utc_offset % 3600) / 60)
+ 								      		   );
+ 								  } else {
+ 								      length = slprintf(buffer, sizeof(buffer), "%c%02d:%02d:%02d",
+-								      				((offset->offset < 0) ? '-' : '+'),
+-								      				abs(offset->offset / 3600),
+-								      				abs((offset->offset % 3600) / 60),
++								      				((utc_offset < 0) ? '-' : '+'),
++								      				abs(utc_offset / 3600),
++								      				abs((utc_offset % 3600) / 60),
+ 													abs(seconds)
+ 								      		   );
+ 								  }
+@@ -816,24 +841,30 @@ static zend_string *date_format(const char *format, size_t format_len, const tim
  						  }
  					  }
  					  break;
 -			case 'Z': length = slprintf(buffer, sizeof(buffer), "%d", localtime ? offset->offset : 0); break;
 +			case 'Z':
-+				date_format_need_offset(&offset, t, localtime);
-+				length = slprintf(buffer, sizeof(buffer), "%d", localtime ? offset->offset : 0);
++				length = slprintf(buffer, sizeof(buffer), "%d", localtime ? date_format_get_offset(&offset, t)->offset : 0);
 +				break;
  
  			/* full date/time */
 -			case 'c': length = slprintf(buffer, sizeof(buffer), "%04" ZEND_LONG_FMT_SPEC "-%02d-%02dT%02d:%02d:%02d%c%02d:%02d",
 +			case 'c':
-+				date_format_need_offset(&offset, t, localtime);
++				utc_offset = localtime ? date_format_get_offset(&offset, t)->offset : 0;
 +				length = slprintf(buffer, sizeof(buffer), "%04" ZEND_LONG_FMT_SPEC "-%02d-%02dT%02d:%02d:%02d%c%02d:%02d",
  							                (zend_long) t->y, (int) t->m, (int) t->d,
  											(int) t->h, (int) t->i, (int) t->s,
- 											localtime ? ((offset->offset < 0) ? '-' : '+') : '+',
-@@ -827,7 +857,9 @@ static zend_string *date_format(const char *format, size_t format_len, const tim
- 											localtime ? abs((offset->offset % 3600) / 60) : 0
+-											localtime ? ((offset->offset < 0) ? '-' : '+') : '+',
+-											localtime ? abs(offset->offset / 3600) : 0,
+-											localtime ? abs((offset->offset % 3600) / 60) : 0
++											(utc_offset < 0) ? '-' : '+',
++											abs(utc_offset / 3600),
++											abs((utc_offset % 3600) / 60)
  							  );
  					  break;
 -			case 'r': length = slprintf(buffer, sizeof(buffer), "%3s, %02d %3s %04" ZEND_LONG_FMT_SPEC " %02d:%02d:%02d %c%02d%02d",
 +			case 'r':
-+				date_format_need_offset(&offset, t, localtime);
++				utc_offset = localtime ? date_format_get_offset(&offset, t)->offset : 0;
 +				length = slprintf(buffer, sizeof(buffer), "%3s, %02d %3s %04" ZEND_LONG_FMT_SPEC " %02d:%02d:%02d %c%02d%02d",
  							                php_date_short_day_name(t->y, t->m, t->d),
  											(int) t->d, mon_short_names[t->m - 1],
  											(zend_long) t->y, (int) t->h, (int) t->i, (int) t->s,
-@@ -847,7 +879,7 @@ static zend_string *date_format(const char *format, size_t format_len, const tim
+-											localtime ? ((offset->offset < 0) ? '-' : '+') : '+',
+-											localtime ? abs(offset->offset / 3600) : 0,
+-											localtime ? abs((offset->offset % 3600) / 60) : 0
++											(utc_offset < 0) ? '-' : '+',
++											abs(utc_offset / 3600),
++											abs((utc_offset % 3600) / 60)
+ 							  );
+ 					  break;
+ 			case 'U': length = slprintf(buffer, sizeof(buffer), "%lld", (timelib_sll) t->sse); break;
+@@ -847,7 +878,7 @@ static zend_string *date_format(const char *format, size_t format_len, const tim
  
  	smart_str_0(&string);
  
